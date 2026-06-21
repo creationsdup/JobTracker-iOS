@@ -6,7 +6,7 @@ enum LibraryItemType: String, Codable, CaseIterable, Identifiable {
     case skill = "Compétence"
     case project = "Projet"
     case certification = "Certification"
-    case interest = "Centre d'intérêt"
+    case interest = "Centre d’intérêt"
 
     var id: String { rawValue }
 }
