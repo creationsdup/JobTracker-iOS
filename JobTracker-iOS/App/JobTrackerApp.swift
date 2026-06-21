@@ -4,7 +4,7 @@ import SwiftUI
 struct JobTrackerApp: App {
     var body: some Scene {
         WindowGroup {
-            Text("JobTracker")
+            MainTabView()
         }
     }
 }
