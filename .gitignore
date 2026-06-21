@@ -12,3 +12,7 @@ DerivedData/
 
 # macOS
 .DS_Store
+
+# Secrets
+Config/Secrets.xcconfig
+.env.local

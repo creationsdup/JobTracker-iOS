@@ -1,9 +1,23 @@
 import Foundation
+import Supabase
 
+@Observable
 final class SessionManager {
     static let shared = SessionManager()
 
+    private(set) var userId: UUID?
     private(set) var isAuthenticated = false
+    private(set) var isLoading = true
 
-    private init() {}
+    private init() {
+        Task { await observeAuthChanges() }
+    }
+
+    private func observeAuthChanges() async {
+        for await (_, session) in SupabaseManager.shared.client.auth.authStateChanges {
+            userId = session?.user.id
+            isAuthenticated = session != nil
+            isLoading = false
+        }
+    }
 }

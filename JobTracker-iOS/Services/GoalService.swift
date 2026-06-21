@@ -1,11 +1,22 @@
 import Foundation
+import Supabase
 
 final class GoalService {
     static let shared = GoalService()
 
     private init() {}
 
-    func fetchCurrentMonth() async throws -> [Goal] {
-        MockGoals.currentMonth
+    private var table: PostgrestQueryBuilder {
+        SupabaseManager.shared.client.from("user_goals")
+    }
+
+    func fetchAll() async throws -> [Goal] {
+        guard let userId = SessionManager.shared.userId else { throw ServiceError.notAuthenticated }
+        return try await table
+            .select()
+            .eq("user_id", value: userId)
+            .order("created_at", ascending: true)
+            .execute()
+            .value
     }
 }
