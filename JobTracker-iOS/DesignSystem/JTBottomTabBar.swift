@@ -11,7 +11,14 @@ struct JTBottomTabBar: View {
     ]
 
     var body: some View {
-        HStack(spacing: 0) {
+        bar
+            .shadow(color: JTColors.primaryNavy.opacity(0.12), radius: 20, x: 0, y: 8)
+            .padding(.horizontal, JTSpacing.l)
+    }
+
+    @ViewBuilder
+    private var bar: some View {
+        let row = HStack(spacing: 0) {
             tabLabel(items[0], slot: 0)
             tabLabel(items[1], slot: 1)
             addCircle
@@ -20,9 +27,14 @@ struct JTBottomTabBar: View {
         }
         .padding(.horizontal, JTSpacing.s)
         .frame(height: 64)
-        .background(Color.white, in: Capsule())
-        .shadow(color: JTColors.primaryNavy.opacity(0.12), radius: 20, x: 0, y: 8)
-        .padding(.horizontal, JTSpacing.l)
+
+        if #available(iOS 26.0, *) {
+            row.glassEffect(.regular, in: Capsule())
+        } else {
+            row
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().strokeBorder(JTColors.borderSoft.opacity(0.6), lineWidth: 1))
+        }
     }
 
     private func tabLabel(_ item: (tag: Int, title: String, icon: String), slot: Int) -> some View {
