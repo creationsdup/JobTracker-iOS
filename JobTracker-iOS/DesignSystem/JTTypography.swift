@@ -6,4 +6,5 @@ enum JTTypography {
     static let cardTitle = Font.system(size: 17, weight: .semibold)
     static let body = Font.system(size: 15, weight: .regular)
     static let caption = Font.system(size: 13, weight: .regular)
+    static let eyebrow = Font.system(size: 11, weight: .semibold)
 }
