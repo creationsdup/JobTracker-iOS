@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ApplicationsListView: View {
     @State private var viewModel = ApplicationsViewModel()
+    @State private var pendingDelete: JobApplication?
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -13,10 +14,28 @@ struct ApplicationsListView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle("Candidatures")
-                .searchable(text: $viewModel.searchText, prompt: "Rechercher une entreprise, un poste")
-                .task { await viewModel.load() }
+                .background(JTColors.appBackground)
+                .navigationBarTitleDisplayMode(.inline)
+                .onAppear { Task { await viewModel.load() } }
                 .refreshable { await viewModel.load() }
+                .navigationDestination(for: JobApplication.self) { application in
+                    ApplicationDetailView(application: application)
+                }
+                .alert(
+                    "Supprimer cette candidature ?",
+                    isPresented: Binding(
+                        get: { pendingDelete != nil },
+                        set: { isPresented in if !isPresented { pendingDelete = nil } }
+                    ),
+                    presenting: pendingDelete
+                ) { application in
+                    Button("Supprimer", role: .destructive) {
+                        Task { await viewModel.delete(application) }
+                    }
+                    Button("Annuler", role: .cancel) {}
+                } message: { application in
+                    Text("\(application.companyName) — \(application.jobTitle)")
+                }
         }
     }
 
@@ -42,8 +61,32 @@ struct ApplicationsListView: View {
 
     @ViewBuilder
     private var loadedContent: some View {
-        VStack(spacing: 0) {
+        List {
+            Text("Candidatures")
+                .font(JTTypography.largeTitle)
+                .foregroundStyle(JTColors.textPrimary)
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: JTSpacing.m, leading: JTSpacing.m, bottom: 0, trailing: JTSpacing.m))
+
+            JTSearchBar(text: $viewModel.searchText, prompt: "Rechercher une entreprise, un poste")
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: JTSpacing.s, leading: JTSpacing.m, bottom: 0, trailing: JTSpacing.m))
+
             filterChips
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: JTSpacing.s, leading: JTSpacing.m, bottom: 0, trailing: JTSpacing.m))
+
+            if let errorMessage = viewModel.errorMessage {
+                Text(errorMessage)
+                    .font(JTTypography.caption)
+                    .foregroundStyle(JTColors.danger)
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: JTSpacing.xs, leading: JTSpacing.m, bottom: 0, trailing: JTSpacing.m))
+            }
 
             if viewModel.filteredApplications.isEmpty {
                 JTEmptyState(
@@ -51,114 +94,61 @@ struct ApplicationsListView: View {
                     title: "Aucune candidature pour le moment",
                     message: "Ajoutez votre première candidature pour commencer votre suivi."
                 )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity)
+                .padding(.top, JTSpacing.xl)
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
             } else {
-                ScrollView {
-                    LazyVStack(spacing: JTSpacing.m) {
-                        ForEach(viewModel.filteredApplications) { application in
-                            ApplicationCard(application: application, dateFormatter: Self.dateFormatter)
-                        }
+                ForEach(viewModel.filteredApplications) { application in
+                    NavigationLink(value: application) {
+                        JTApplicationCard(application: application, dateFormatter: Self.dateFormatter)
                     }
-                    .padding(JTSpacing.m)
+                    .buttonStyle(.plain)
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: JTSpacing.xs, leading: JTSpacing.m, bottom: JTSpacing.xs, trailing: JTSpacing.m))
+                    .swipeActions(edge: .trailing) {
+                        Button(role: .destructive) {
+                            pendingDelete = application
+                        } label: {
+                            Label("Supprimer", systemImage: "trash")
+                        }
+                        Button {
+                            Task { await viewModel.reject(application) }
+                        } label: {
+                            Label("Refuser", systemImage: "xmark.circle")
+                        }
+                        .tint(JTColors.danger)
+                    }
+                    .swipeActions(edge: .leading) {
+                        NavigationLink(value: application) {
+                            Label("Modifier", systemImage: "pencil")
+                        }
+                        .tint(JTColors.accentCyan)
+                    }
                 }
             }
         }
-        .background(JTColors.background)
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .safeAreaInset(edge: .bottom) {
+            Color.clear.frame(height: JTSpacing.tabBarClearance)
+        }
     }
 
     private var filterChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: JTSpacing.s) {
-                JTChip(title: "Tout", isSelected: viewModel.selectedFilter == nil) {
+                JTFilterChip(title: "Tout", isSelected: viewModel.selectedFilter == nil) {
                     viewModel.selectedFilter = nil
                 }
                 ForEach(ApplicationStatus.allCases) { status in
-                    JTChip(title: status.displayName, isSelected: viewModel.selectedFilter == status) {
+                    JTFilterChip(title: status.displayName, isSelected: viewModel.selectedFilter == status) {
                         viewModel.selectedFilter = status
                     }
                 }
             }
-            .padding(.horizontal, JTSpacing.m)
-            .padding(.vertical, JTSpacing.s)
         }
-    }
-}
-
-private struct ApplicationCard: View {
-    let application: JobApplication
-    let dateFormatter: DateFormatter
-
-    var body: some View {
-        JTGlassCard {
-            VStack(alignment: .leading, spacing: JTSpacing.s) {
-                HStack(alignment: .top, spacing: JTSpacing.s) {
-                    CompanyLogoView(companyName: application.companyName, size: 40)
-
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(application.companyName)
-                            .font(JTTypography.cardTitle)
-                            .foregroundStyle(JTColors.textPrimary)
-                        Text(application.jobTitle)
-                            .font(JTTypography.body)
-                            .foregroundStyle(JTColors.textSecondary)
-                    }
-                    Spacer()
-                    statusBadge
-                }
-
-                HStack(spacing: JTSpacing.s) {
-                    priorityBadge
-                    if let location = application.location {
-                        Label(location, systemImage: "mappin.and.ellipse")
-                            .font(JTTypography.caption)
-                            .foregroundStyle(JTColors.textSecondary)
-                    }
-                }
-
-                if let appliedAt = application.appliedAt {
-                    Text("Candidature envoyée le \(dateFormatter.string(from: appliedAt))")
-                        .font(JTTypography.caption)
-                        .foregroundStyle(JTColors.textSecondary)
-                }
-
-                if let nextFollowUpAt = application.nextFollowUpAt {
-                    Label(
-                        "Relance le \(dateFormatter.string(from: nextFollowUpAt))",
-                        systemImage: "bell"
-                    )
-                    .font(JTTypography.caption)
-                    .foregroundStyle(JTColors.warning)
-                }
-            }
-        }
-    }
-
-    private var statusBadge: some View {
-        Text(application.status.displayName)
-            .font(JTTypography.caption)
-            .foregroundStyle(JTColors.white)
-            .padding(.horizontal, JTSpacing.s)
-            .padding(.vertical, 4)
-            .background(statusColor, in: Capsule())
-    }
-
-    private var statusColor: Color {
-        switch application.status {
-        case .toApply: JTColors.textSecondary
-        case .applied: JTColors.accentBlue
-        case .interview: JTColors.warning
-        case .offer: JTColors.success
-        case .rejected: JTColors.danger
-        }
-    }
-
-    private var priorityBadge: some View {
-        Text(application.priority.displayName)
-            .font(JTTypography.caption)
-            .foregroundStyle(JTColors.textSecondary)
-            .padding(.horizontal, JTSpacing.s)
-            .padding(.vertical, 4)
-            .background(JTColors.lightBlue, in: Capsule())
     }
 }
 
