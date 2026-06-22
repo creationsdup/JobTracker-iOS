@@ -4,10 +4,7 @@ struct JTGlassCard<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        content
-            .padding(JTSpacing.m)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .shadow(color: JTColors.navyDark.opacity(0.08), radius: 12, x: 0, y: 4)
+        JTCard(cornerRadius: 20) { content }
     }
 }
 
@@ -17,5 +14,5 @@ struct JTGlassCard<Content: View>: View {
             .font(JTTypography.cardTitle)
     }
     .padding()
-    .background(JTColors.background)
+    .background(JTColors.appBackground)
 }
