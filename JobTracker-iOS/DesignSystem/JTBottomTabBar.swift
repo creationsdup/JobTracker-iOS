@@ -8,6 +8,7 @@ struct JTBottomTabBar: View {
     private let items: [(tag: Int, title: String, icon: String)] = [
         (0, "Accueil", "house.fill"),
         (1, "Candidatures", "list.bullet.rectangle.fill"),
+        (2, "Ajouter", "plus.circle.fill"),
         (3, "Bibliothèque", "books.vertical.fill"),
         (4, "Profil", "person.crop.circle.fill"),
     ]
@@ -58,26 +59,22 @@ struct JTBottomTabBar: View {
     @ViewBuilder
     private func bar(slotWidth: CGFloat, totalWidth: CGFloat, activeSlot: Int) -> some View {
         let row = HStack(spacing: 0) {
-            tabLabel(items[0], slot: 0, activeSlot: activeSlot)
-            tabLabel(items[1], slot: 1, activeSlot: activeSlot)
-            addCircle(isActive: activeSlot == 2)
-            tabLabel(items[2], slot: 3, activeSlot: activeSlot)
-            tabLabel(items[3], slot: 4, activeSlot: activeSlot)
+            ForEach(items, id: \.tag) { item in
+                tabLabel(item, slot: item.tag, activeSlot: activeSlot)
+            }
         }
         .padding(.horizontal, JTSpacing.s)
         .frame(height: 64)
         .background(alignment: .leading) {
-            if activeSlot != 2 {
-                let indicatorWidth = slotWidth - JTSpacing.s * 2
-                indicator
-                    .frame(width: indicatorWidth, height: 48)
-                    .offset(x: indicatorOffsetX(
-                        slotWidth: slotWidth,
-                        totalWidth: totalWidth,
-                        indicatorWidth: indicatorWidth,
-                        activeSlot: activeSlot
-                    ))
-            }
+            let indicatorWidth = slotWidth - JTSpacing.s * 2
+            indicator
+                .frame(width: indicatorWidth, height: 48)
+                .offset(x: indicatorOffsetX(
+                    slotWidth: slotWidth,
+                    totalWidth: totalWidth,
+                    indicatorWidth: indicatorWidth,
+                    activeSlot: activeSlot
+                ))
         }
 
         if #available(iOS 26.0, *) {
@@ -122,29 +119,6 @@ struct JTBottomTabBar: View {
         .foregroundStyle(activeSlot == slot ? JTColors.accentCyanDark : JTColors.textSecondary)
         .frame(maxWidth: .infinity)
         .padding(.vertical, JTSpacing.s)
-    }
-
-    @ViewBuilder
-    private func addCircle(isActive: Bool) -> some View {
-        Group {
-            if #available(iOS 26.0, *) {
-                Color.clear
-                    .glassEffect(.regular.tint(JTColors.primaryNavy).interactive(), in: Circle())
-            } else {
-                JTColors.primaryNavy
-                    .clipShape(Circle())
-                    .shadow(color: JTColors.primaryNavy.opacity(0.35), radius: 10, x: 0, y: 4)
-            }
-        }
-        .frame(width: 52, height: 52)
-        .overlay(
-            Image(systemName: "plus")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(Color.white)
-        )
-        .scaleEffect(isActive ? 1.08 : 1.0)
-        .offset(y: -10)
-        .frame(maxWidth: .infinity)
     }
 }
 
