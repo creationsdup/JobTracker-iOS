@@ -1,38 +1,30 @@
 import SwiftUI
 
 struct MainTabView: View {
-    @State private var isShowingNewApplication = false
+    @State private var selectedTab = 0
 
     var body: some View {
-        TabView {
-            DashboardView()
-                .tabItem {
-                    Label("Accueil", systemImage: "house")
-                }
+        ZStack(alignment: .bottom) {
+            TabView(selection: $selectedTab) {
+                DashboardView()
+                    .tag(0)
 
-            ApplicationsListView()
-                .tabItem {
-                    Label("Candidatures", systemImage: "list.bullet.rectangle")
-                }
+                ApplicationsListView()
+                    .tag(1)
 
-            Color.clear
-                .onAppear { isShowingNewApplication = true }
-                .tabItem {
-                    Label("Ajouter", systemImage: "plus.circle.fill")
-                }
+                NewApplicationView(onSaved: { selectedTab = 1 })
+                    .tag(2)
 
-            LibraryView()
-                .tabItem {
-                    Label("Bibliothèque", systemImage: "books.vertical")
-                }
+                LibraryView()
+                    .tag(3)
 
-            ProfileView()
-                .tabItem {
-                    Label("Profil", systemImage: "person.crop.circle")
-                }
-        }
-        .sheet(isPresented: $isShowingNewApplication) {
-            NewApplicationView()
+                ProfileView()
+                    .tag(4)
+            }
+            .toolbar(.hidden, for: .tabBar)
+
+            JTBottomTabBar(selection: $selectedTab)
+                .padding(.bottom, JTSpacing.s)
         }
     }
 }

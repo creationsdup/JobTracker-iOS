@@ -6,4 +6,5 @@ enum JTSpacing {
     static let m: CGFloat = 16
     static let l: CGFloat = 24
     static let xl: CGFloat = 32
+    static let tabBarClearance: CGFloat = 110
 }
