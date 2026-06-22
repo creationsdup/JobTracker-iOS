@@ -8,10 +8,10 @@ struct JTPrimaryButton: View {
         Button(action: action) {
             Text(title)
                 .font(JTTypography.cardTitle)
-                .foregroundStyle(JTColors.white)
+                .foregroundStyle(Color.white)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .background(JTColors.accentBlue, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(JTColors.primaryNavy, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .buttonStyle(.plain)
     }
 }
