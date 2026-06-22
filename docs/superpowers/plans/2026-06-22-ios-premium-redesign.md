@@ -145,11 +145,11 @@ to:
 
 Change line 50 from:
 ```swift
-        let palette: [Color] = [JTColors.accentBlue, JTColors.deepBlue, JTColors.navyDark, JTColors.textPrimary]
+        let palette: [Color] = [JTColors.accentBlue, JTColors.deepBlue, JTColors.navyDark, JTColors.success, JTColors.warning]
 ```
 to:
 ```swift
-        let palette: [Color] = [JTColors.accentCyan, JTColors.deepNavy, JTColors.primaryNavy, JTColors.textPrimary]
+        let palette: [Color] = [JTColors.accentCyan, JTColors.deepNavy, JTColors.primaryNavy, JTColors.success, JTColors.warning]
 ```
 
 - [ ] **Step 3: `Features/Applications/ApplicationDetailView.swift`**
