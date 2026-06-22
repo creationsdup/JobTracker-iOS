@@ -2,6 +2,7 @@ import SwiftUI
 
 struct JTBottomTabBar: View {
     @Binding var selection: Int
+    @Namespace private var selectionNamespace
 
     private let items: [(tag: Int, title: String, icon: String)] = [
         (0, "Accueil", "house.fill"),
@@ -47,8 +48,30 @@ struct JTBottomTabBar: View {
         .foregroundStyle(selection == item.tag ? JTColors.accentCyanDark : JTColors.textSecondary)
         .frame(maxWidth: .infinity)
         .padding(.vertical, JTSpacing.s)
+        .background {
+            if selection == item.tag {
+                indicator
+            }
+        }
         .contentShape(Rectangle())
-        .onTapGesture { selection = item.tag }
+        .onTapGesture {
+            withAnimation(.bouncy(duration: 0.4)) {
+                selection = item.tag
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var indicator: some View {
+        if #available(iOS 26.0, *) {
+            Color.clear
+                .glassEffect(.regular.interactive(), in: Capsule())
+                .matchedGeometryEffect(id: "selectedTab", in: selectionNamespace)
+        } else {
+            Capsule()
+                .fill(JTColors.accentCyan.opacity(0.12))
+                .matchedGeometryEffect(id: "selectedTab", in: selectionNamespace)
+        }
     }
 
     private var addCircle: some View {
@@ -61,7 +84,11 @@ struct JTBottomTabBar: View {
             .offset(y: -10)
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
-            .onTapGesture { selection = 2 }
+            .onTapGesture {
+                withAnimation(.bouncy(duration: 0.4)) {
+                    selection = 2
+                }
+            }
     }
 }
 
