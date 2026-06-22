@@ -16,7 +16,7 @@ final class SessionManager {
     private func observeAuthChanges() async {
         for await (_, session) in SupabaseManager.shared.client.auth.authStateChanges {
             userId = session?.user.id
-            isAuthenticated = session != nil
+            isAuthenticated = session != nil && session?.isExpired == false
             isLoading = false
         }
     }
