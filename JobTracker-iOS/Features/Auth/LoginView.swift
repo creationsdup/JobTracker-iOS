@@ -55,7 +55,7 @@ struct LoginView: View {
                                 }
                             }
                             .font(JTTypography.caption)
-                            .foregroundStyle(JTColors.accentBlue)
+                            .foregroundStyle(JTColors.accentCyan)
                         }
                     }
                     .padding(.horizontal, JTSpacing.l)
@@ -64,10 +64,10 @@ struct LoginView: View {
                         isShowingSignUp = true
                     }
                     .font(JTTypography.body)
-                    .foregroundStyle(JTColors.accentBlue)
+                    .foregroundStyle(JTColors.accentCyan)
                 }
             }
-            .background(JTColors.background)
+            .background(JTColors.appBackground)
             .scrollDismissesKeyboard(.interactively)
         }
         .sheet(isPresented: $isShowingSignUp) {

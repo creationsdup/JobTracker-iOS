@@ -73,7 +73,7 @@ struct SignUpView: View {
                     }
                 }
             }
-            .background(JTColors.background)
+            .background(JTColors.appBackground)
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Créer un compte")
             .toolbar {

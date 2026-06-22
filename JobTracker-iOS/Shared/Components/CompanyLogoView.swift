@@ -37,7 +37,7 @@ struct CompanyLogoView: View {
             avatarColor
             Text(initials)
                 .font(.system(size: size * 0.4, weight: .semibold))
-                .foregroundStyle(JTColors.white)
+                .foregroundStyle(Color.white)
         }
     }
 
@@ -47,7 +47,7 @@ struct CompanyLogoView: View {
     }
 
     private var avatarColor: Color {
-        let palette: [Color] = [JTColors.accentBlue, JTColors.deepBlue, JTColors.navyDark, JTColors.success, JTColors.warning]
+        let palette: [Color] = [JTColors.accentCyan, JTColors.deepNavy, JTColors.primaryNavy, JTColors.textPrimary]
         let index = abs(companyName.hashValue) % palette.count
         return palette[index]
     }

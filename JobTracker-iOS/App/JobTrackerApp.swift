@@ -15,6 +15,7 @@ struct JobTrackerApp: App {
                     LoginView()
                 }
             }
+            .tint(JTColors.accentCyan)
         }
     }
 }
