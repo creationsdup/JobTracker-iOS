@@ -3,16 +3,16 @@ import SwiftUI
 @testable import JobTracker
 
 final class JTColorsTests: XCTestCase {
-    func testAccentBlueMatchesSpecHex() {
-        let expected = Color(red: 0x00 / 255, green: 0x8D / 255, blue: 0xB8 / 255)
-        XCTAssertEqual(JTColors.accentBlue, expected)
+    func testAccentCyanMatchesSpecHex() {
+        let expected = Color(red: 0x01 / 255, green: 0x8C / 255, blue: 0xB7 / 255)
+        XCTAssertEqual(JTColors.accentCyan, expected)
     }
 
     func testAllSemanticColorsAreDistinct() {
         let colors: [Color] = [
-            JTColors.navyDark, JTColors.deepBlue, JTColors.accentBlue, JTColors.lightBlue,
-            JTColors.background, JTColors.textPrimary, JTColors.textSecondary,
-            JTColors.success, JTColors.warning, JTColors.danger, JTColors.border,
+            JTColors.primaryNavy, JTColors.deepNavy, JTColors.accentCyan, JTColors.accentCyanDark,
+            JTColors.appBackground, JTColors.cardBackground, JTColors.textPrimary, JTColors.textSecondary,
+            JTColors.success, JTColors.warning, JTColors.danger, JTColors.borderSoft,
         ]
         XCTAssertEqual(colors.count, Set(colors.map { $0.description }).count)
     }

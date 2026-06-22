@@ -5,6 +5,7 @@ final class JobApplicationTests: XCTestCase {
     func testCodableRoundTrip() throws {
         let original = JobApplication(
             id: UUID(),
+            userId: UUID(),
             companyName: "SNCF Voyageurs",
             jobTitle: "Chef de projet innovation",
             status: .interview,
@@ -26,18 +27,51 @@ final class JobApplicationTests: XCTestCase {
         XCTAssertEqual(decoded, original)
     }
 
-    func testStatusRawValuesMatchSpec() {
-        XCTAssertEqual(ApplicationStatus.toApply.rawValue, "À postuler")
-        XCTAssertEqual(ApplicationStatus.applied.rawValue, "Postulée")
-        XCTAssertEqual(ApplicationStatus.interview.rawValue, "Entretien")
-        XCTAssertEqual(ApplicationStatus.offer.rawValue, "Offre")
-        XCTAssertEqual(ApplicationStatus.rejected.rawValue, "Refusée")
-        XCTAssertEqual(ApplicationStatus.archived.rawValue, "Archivée")
+    func testUserIdIsEncodedLowercase() throws {
+        let original = JobApplication(
+            id: UUID(),
+            userId: UUID(),
+            companyName: "SNCF Voyageurs",
+            jobTitle: "Chef de projet innovation",
+            status: .interview,
+            priority: .high,
+            location: nil,
+            contractType: nil,
+            salary: nil,
+            offerURL: nil,
+            appliedAt: nil,
+            nextFollowUpAt: nil,
+            notes: nil,
+            createdAt: Date(timeIntervalSince1970: 0),
+            updatedAt: Date(timeIntervalSince1970: 0)
+        )
+
+        let data = try JSONEncoder().encode(original)
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let encodedUserId = json?["userId"] as? String
+
+        XCTAssertEqual(encodedUserId, original.userId.uuidString.lowercased())
+    }
+
+    func testStatusDbValuesMatchPostgresEnum() {
+        XCTAssertEqual(ApplicationStatus.toApply.dbValue, "WISHLIST")
+        XCTAssertEqual(ApplicationStatus.applied.dbValue, "APPLIED")
+        XCTAssertEqual(ApplicationStatus.interview.dbValue, "INTERVIEW")
+        XCTAssertEqual(ApplicationStatus.offer.dbValue, "OFFER")
+        XCTAssertEqual(ApplicationStatus.rejected.dbValue, "REJECTED")
+    }
+
+    func testStatusDisplayNamesMatchSpec() {
+        XCTAssertEqual(ApplicationStatus.toApply.displayName, "À postuler")
+        XCTAssertEqual(ApplicationStatus.applied.displayName, "Postulée")
+        XCTAssertEqual(ApplicationStatus.interview.displayName, "Entretien")
+        XCTAssertEqual(ApplicationStatus.offer.displayName, "Offre")
+        XCTAssertEqual(ApplicationStatus.rejected.displayName, "Refusée")
     }
 
     func testPriorityRawValuesMatchSpec() {
-        XCTAssertEqual(ApplicationPriority.low.rawValue, "Faible")
-        XCTAssertEqual(ApplicationPriority.medium.rawValue, "Moyenne")
-        XCTAssertEqual(ApplicationPriority.high.rawValue, "Haute")
+        XCTAssertEqual(ApplicationPriority.low.rawValue, "LOW")
+        XCTAssertEqual(ApplicationPriority.medium.rawValue, "MEDIUM")
+        XCTAssertEqual(ApplicationPriority.high.rawValue, "HIGH")
     }
 }

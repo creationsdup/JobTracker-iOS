@@ -5,12 +5,19 @@ final class LibraryItemTests: XCTestCase {
     func testCodableRoundTrip() throws {
         let original = LibraryItem(
             id: UUID(),
-            type: .experience,
+            userId: UUID(),
+            type: .work,
             title: "Chargé de gouvernance de projets innovants",
-            subtitle: "Airbus",
-            description: "Pilotage de projets transverses",
+            organization: "Airbus",
+            location: "Toulouse",
             startDate: Date(timeIntervalSince1970: 0),
-            endDate: nil
+            endDate: nil,
+            current: true,
+            description: "Pilotage de projets transverses",
+            skills: ["Gestion de projet", "PMO"],
+            subsection: nil,
+            sourceCvId: nil,
+            createdAt: Date(timeIntervalSince1970: 0)
         )
 
         let data = try JSONEncoder().encode(original)
@@ -20,6 +27,6 @@ final class LibraryItemTests: XCTestCase {
     }
 
     func testAllTypesAreCovered() {
-        XCTAssertEqual(LibraryItemType.allCases.count, 6)
+        XCTAssertEqual(LibraryItemType.allCases.count, 5)
     }
 }
