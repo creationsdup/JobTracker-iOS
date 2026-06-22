@@ -16,6 +16,7 @@ struct ApplicationsListView: View {
             content
                 .background(JTColors.appBackground)
                 .navigationBarTitleDisplayMode(.inline)
+                .toolbar(.hidden, for: .tabBar)
                 .onAppear { Task { await viewModel.load() } }
                 .refreshable { await viewModel.load() }
                 .navigationDestination(for: JobApplication.self) { application in

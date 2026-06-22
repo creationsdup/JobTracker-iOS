@@ -13,9 +13,10 @@ struct DashboardView: View {
     var body: some View {
         NavigationStack {
             content
-                .background(JTColors.background)
+                .background(JTColors.appBackground)
                 .navigationBarTitleDisplayMode(.inline)
-                .task { await viewModel.load() }
+                .toolbar(.hidden, for: .tabBar)
+                .onAppear { Task { await viewModel.load() } }
                 .refreshable { await viewModel.load() }
         }
     }
@@ -48,23 +49,27 @@ struct DashboardView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: JTSpacing.xs) {
+        VStack(alignment: .leading, spacing: 2) {
             Text("Bonjour Maël 👋")
-                .font(JTTypography.largeTitle)
+                .font(JTTypography.cardTitle)
                 .foregroundStyle(JTColors.textPrimary)
             Text(Self.dateFormatter.string(from: Date()).capitalized)
-                .font(JTTypography.body)
+                .font(JTTypography.caption)
                 .foregroundStyle(JTColors.textSecondary)
         }
     }
 
     private var kpiGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: JTSpacing.m) {
-            KPICard(title: "Candidatures", value: "\(viewModel.totalCount)", iconName: "paperplane", tint: JTColors.accentBlue)
-            KPICard(title: "En cours", value: "\(viewModel.inProgressCount)", iconName: "clock", tint: JTColors.warning)
-            KPICard(title: "Entretiens", value: "\(viewModel.interviewCount)", iconName: "person.2", tint: JTColors.success)
-            KPICard(title: "Offres", value: "\(viewModel.offerCount)", iconName: "gift", tint: JTColors.deepBlue)
-            KPICard(title: "Taux de conversion", value: "\(viewModel.conversionRate)%", iconName: "chart.line.uptrend.xyaxis", tint: JTColors.navyDark)
+        VStack(spacing: JTSpacing.m) {
+            HStack(spacing: JTSpacing.m) {
+                KPICard(title: "Candidatures", value: "\(viewModel.totalCount)", iconName: "paperplane.fill")
+                KPICard(title: "En cours", value: "\(viewModel.inProgressCount)", iconName: "waveform.path.ecg")
+            }
+            HStack(spacing: JTSpacing.m) {
+                KPICard(title: "Entretiens", value: "\(viewModel.interviewCount)", iconName: "person.2.fill")
+                KPICard(title: "Offres", value: "\(viewModel.offerCount)", iconName: "trophy.fill")
+            }
+            KPICard(title: "Taux de conversion", value: "\(viewModel.conversionRate)%", iconName: "chart.line.uptrend.xyaxis")
         }
     }
 
@@ -98,23 +103,27 @@ private struct KPICard: View {
     let title: String
     let value: String
     let iconName: String
-    let tint: Color
 
     var body: some View {
-        JTGlassCard {
-            VStack(alignment: .leading, spacing: JTSpacing.s) {
+        VStack(alignment: .leading, spacing: JTSpacing.s) {
+            ZStack {
+                Circle().fill(Color.white.opacity(0.15))
                 Image(systemName: iconName)
-                    .font(.system(size: 20))
-                    .foregroundStyle(tint)
-                Text(value)
-                    .font(JTTypography.largeTitle)
-                    .foregroundStyle(JTColors.textPrimary)
-                Text(title)
-                    .font(JTTypography.caption)
-                    .foregroundStyle(JTColors.textSecondary)
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.white)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(width: 32, height: 32)
+
+            Text(value)
+                .font(JTTypography.largeTitle)
+                .foregroundStyle(Color.white)
+            Text(title)
+                .font(JTTypography.caption)
+                .foregroundStyle(Color.white.opacity(0.8))
         }
+        .padding(JTSpacing.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(JTColors.primaryNavy, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 

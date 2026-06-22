@@ -21,7 +21,6 @@ struct MainTabView: View {
                 ProfileView()
                     .tag(4)
             }
-            .toolbar(.hidden, for: .tabBar)
 
             JTBottomTabBar(selection: $selectedTab)
                 .padding(.bottom, JTSpacing.s)
