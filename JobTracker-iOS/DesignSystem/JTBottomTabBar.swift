@@ -17,7 +17,15 @@ struct JTBottomTabBar: View {
             let slotWidth = geo.size.width / 5
             let activeSlot = liveSlot(slotWidth: slotWidth, totalWidth: geo.size.width) ?? selection
 
-            bar(slotWidth: slotWidth, totalWidth: geo.size.width, activeSlot: activeSlot)
+            Group {
+                if #available(iOS 26.0, *) {
+                    GlassEffectContainer(spacing: JTSpacing.s) {
+                        bar(slotWidth: slotWidth, totalWidth: geo.size.width, activeSlot: activeSlot)
+                    }
+                } else {
+                    bar(slotWidth: slotWidth, totalWidth: geo.size.width, activeSlot: activeSlot)
+                }
+            }
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)
