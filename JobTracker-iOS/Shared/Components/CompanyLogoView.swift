@@ -47,7 +47,7 @@ struct CompanyLogoView: View {
     }
 
     private var avatarColor: Color {
-        let palette: [Color] = [JTColors.accentCyan, JTColors.deepNavy, JTColors.primaryNavy, JTColors.textPrimary]
+        let palette: [Color] = [JTColors.accentCyan, JTColors.deepNavy, JTColors.primaryNavy, JTColors.success, JTColors.warning]
         let index = abs(companyName.hashValue) % palette.count
         return palette[index]
     }
