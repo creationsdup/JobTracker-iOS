@@ -1,16 +1,18 @@
 import SwiftUI
 
 enum JTColors {
-    static let navyDark = Color(red: 0x00 / 255, green: 0x3D / 255, blue: 0x5B / 255)
-    static let deepBlue = Color(red: 0x00 / 255, green: 0x4B / 255, blue: 0x6E / 255)
-    static let accentBlue = Color(red: 0x00 / 255, green: 0x8D / 255, blue: 0xB8 / 255)
-    static let lightBlue = Color(red: 0xEA / 255, green: 0xF7 / 255, blue: 0xFB / 255)
-    static let white = Color(red: 0xFF / 255, green: 0xFF / 255, blue: 0xFF / 255)
-    static let background = Color(red: 0xF6 / 255, green: 0xFA / 255, blue: 0xFC / 255)
-    static let textPrimary = Color(red: 0x0F / 255, green: 0x17 / 255, blue: 0x2A / 255)
-    static let textSecondary = Color(red: 0x64 / 255, green: 0x74 / 255, blue: 0x8B / 255)
-    static let success = Color(red: 0x16 / 255, green: 0xA3 / 255, blue: 0x4A / 255)
-    static let warning = Color(red: 0xF5 / 255, green: 0x9E / 255, blue: 0x0B / 255)
-    static let danger = Color(red: 0xDC / 255, green: 0x26 / 255, blue: 0x26 / 255)
-    static let border = Color(red: 0xE2 / 255, green: 0xE8 / 255, blue: 0xF0 / 255)
+    static let primaryNavy = Color(hex: 0x003858)
+    static let deepNavy = Color(hex: 0x002D45)
+    static let accentCyan = Color(hex: 0x018CB7)
+    static let accentCyanDark = Color(hex: 0x0F7CA2)
+    static let appBackground = Color(hex: 0xF5F9FB)
+    static let cardBackground = Color(hex: 0xFFFFFF)
+    static let textPrimary = Color(hex: 0x0F172A)
+    static let textSecondary = Color(hex: 0x607A89)
+    static let borderSoft = Color(hex: 0xD6E1E8)
+    static let success = Color(hex: 0x10B981)
+    static let warning = Color(hex: 0xF59E0B)
+    static let danger = Color(hex: 0xEF4444)
+    /// Soft tint used for unselected chips and tag backgrounds (replaces the old solid `lightBlue`).
+    static let chipBackground = accentCyan.opacity(0.12)
 }
