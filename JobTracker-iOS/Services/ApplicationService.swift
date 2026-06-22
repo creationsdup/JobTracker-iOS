@@ -22,4 +22,30 @@ final class ApplicationService {
             .execute()
             .value
     }
+
+    func create(_ application: JobApplication) async throws -> JobApplication {
+        try await table
+            .insert(application)
+            .select()
+            .single()
+            .execute()
+            .value
+    }
+
+    func update(_ application: JobApplication) async throws -> JobApplication {
+        try await table
+            .update(application)
+            .eq("id", value: application.id)
+            .select()
+            .single()
+            .execute()
+            .value
+    }
+
+    func delete(id: UUID) async throws {
+        try await table
+            .delete()
+            .eq("id", value: id)
+            .execute()
+    }
 }
