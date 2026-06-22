@@ -74,21 +74,32 @@ struct JTBottomTabBar: View {
         }
     }
 
+    @ViewBuilder
     private var addCircle: some View {
-        Image(systemName: "plus")
-            .font(.system(size: 20, weight: .semibold))
-            .foregroundStyle(Color.white)
-            .frame(width: 52, height: 52)
-            .background(JTColors.primaryNavy, in: Circle())
-            .shadow(color: JTColors.primaryNavy.opacity(0.35), radius: 10, x: 0, y: 4)
-            .offset(y: -10)
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                withAnimation(.bouncy(duration: 0.4)) {
-                    selection = 2
-                }
+        Group {
+            if #available(iOS 26.0, *) {
+                Color.clear
+                    .glassEffect(.regular.tint(JTColors.primaryNavy).interactive(), in: Circle())
+            } else {
+                JTColors.primaryNavy
+                    .clipShape(Circle())
+                    .shadow(color: JTColors.primaryNavy.opacity(0.35), radius: 10, x: 0, y: 4)
             }
+        }
+        .frame(width: 52, height: 52)
+        .overlay(
+            Image(systemName: "plus")
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(Color.white)
+        )
+        .offset(y: -10)
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            withAnimation(.bouncy(duration: 0.4)) {
+                selection = 2
+            }
+        }
     }
 }
 
