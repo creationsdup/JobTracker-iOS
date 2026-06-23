@@ -9,10 +9,11 @@ struct JTPrimaryButton: View {
             Text(title)
                 .font(JTTypography.cardTitle)
                 .foregroundStyle(Color.white)
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity, minHeight: 52)
         }
-        .background(JTColors.primaryNavy, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .buttonStyle(.plain)
+        .background(JTColors.primaryGradient, in: RoundedRectangle(cornerRadius: JTRadius.lg, style: .continuous))
+        .jtShadow(.floating)
+        .buttonStyle(.jtPressable)
     }
 }
 
