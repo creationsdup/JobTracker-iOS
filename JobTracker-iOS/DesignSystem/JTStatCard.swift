@@ -18,7 +18,7 @@ struct JTStatCard: View {
             .frame(width: isCompact ? 24 : 32, height: isCompact ? 24 : 32)
 
             Text(value)
-                .font(isCompact ? JTTypography.cardTitle : JTTypography.largeTitle)
+                .font(isCompact ? JTTypography.cardTitle : JTTypography.statValue)
                 .foregroundStyle(Color.white)
 
             Text(title)
@@ -31,7 +31,7 @@ struct JTStatCard: View {
         }
         .padding(isCompact ? JTSpacing.s : JTSpacing.m)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(JTColors.primaryNavy, in: RoundedRectangle(cornerRadius: isCompact ? 18 : 24, style: .continuous))
+        .background(JTColors.primaryNavy, in: RoundedRectangle(cornerRadius: isCompact ? JTRadius.md : JTRadius.xl, style: .continuous))
     }
 }
 

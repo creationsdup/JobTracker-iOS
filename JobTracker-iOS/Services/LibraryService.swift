@@ -11,7 +11,7 @@ final class LibraryService {
     }
 
     func fetchAll() async throws -> [LibraryItem] {
-        guard let userId = SessionManager.shared.userId else { throw ServiceError.notAuthenticated }
+        guard let userId = await SessionManager.shared.userId else { throw ServiceError.notAuthenticated }
         // "userId" is a legacy Prisma `text` column — see ApplicationService.fetchAll().
         return try await table
             .select()

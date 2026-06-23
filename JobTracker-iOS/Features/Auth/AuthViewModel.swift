@@ -1,6 +1,7 @@
 import Foundation
 
 @Observable
+@MainActor
 final class AuthViewModel {
     var email = ""
     var password = ""
@@ -27,7 +28,7 @@ final class AuthViewModel {
         do {
             try await AuthManager.shared.signIn(email: email, password: password)
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = UserFacingError.message(for: error)
         }
     }
 
@@ -44,19 +45,24 @@ final class AuthViewModel {
                 birthDate: birthDate
             )
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = UserFacingError.message(for: error)
         }
     }
 
-    func sendPasswordReset() async {
-        guard !email.isEmpty else { return }
+    func sendPasswordReset() async -> Bool {
+        guard !email.isEmpty else {
+            errorMessage = "Saisissez votre email pour recevoir le lien de réinitialisation."
+            return false
+        }
         errorMessage = nil
         isLoading = true
         defer { isLoading = false }
         do {
             try await AuthManager.shared.sendPasswordReset(email: email)
+            return true
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = UserFacingError.message(for: error)
+            return false
         }
     }
 }

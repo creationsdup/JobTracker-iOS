@@ -1,6 +1,7 @@
 import Foundation
 
 @Observable
+@MainActor
 final class LibraryViewModel {
     enum LoadState: Equatable {
         case loading
@@ -10,6 +11,7 @@ final class LibraryViewModel {
 
     private(set) var items: [LibraryItem] = []
     private(set) var state: LoadState = .loading
+    private var hasLoaded = false
     var searchText = ""
     var selectedType: LibraryItemType?
 
@@ -27,13 +29,17 @@ final class LibraryViewModel {
     var educationCount: Int { items.filter { $0.type == .education }.count }
     var skillsCount: Int { Set(items.flatMap(\.skills)).count }
 
-    func load() async {
-        state = .loading
+    func load(force: Bool = false) async {
+        guard force || !hasLoaded else { return }
+        if !hasLoaded {
+            state = .loading
+        }
         do {
             items = try await LibraryService.shared.fetchAll()
             state = .loaded
+            hasLoaded = true
         } catch {
-            state = .error(error.localizedDescription)
+            state = .error(UserFacingError.message(for: error))
         }
     }
 }

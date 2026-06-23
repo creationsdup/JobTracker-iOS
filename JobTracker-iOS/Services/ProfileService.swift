@@ -11,7 +11,7 @@ final class ProfileService {
     }
 
     func fetchCurrent() async throws -> UserProfile {
-        guard let userId = SessionManager.shared.userId else { throw ServiceError.notAuthenticated }
+        guard let userId = await SessionManager.shared.userId else { throw ServiceError.notAuthenticated }
         return try await table
             .select()
             .eq("id", value: userId)

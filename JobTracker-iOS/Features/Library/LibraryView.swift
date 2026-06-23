@@ -13,11 +13,13 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack {
             content
-                .background(JTColors.appBackground)
+                .background(JTAppBackground())
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar(.hidden, for: .tabBar)
                 .onAppear { Task { await viewModel.load() } }
-                .refreshable { await viewModel.load() }
+                .refreshable { await viewModel.load(force: true) }
+                .animation(.snappy(duration: 0.25), value: viewModel.state)
+                .animation(.snappy(duration: 0.2), value: viewModel.selectedType)
+                .animation(.snappy(duration: 0.2), value: viewModel.searchText)
         }
     }
 
@@ -38,16 +40,15 @@ struct LibraryView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .loaded:
             loadedContent
+                .transition(.opacity.combined(with: .move(edge: .bottom)))
         }
     }
 
     @ViewBuilder
     private var loadedContent: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: JTSpacing.m) {
-                Text("Bibliothèque")
-                    .font(JTTypography.largeTitle)
-                    .foregroundStyle(JTColors.textPrimary)
+            VStack(alignment: .leading, spacing: JTLayout.sectionSpacing) {
+                JTPageHeader(title: "Bibliothèque")
 
                 summaryRow
 
@@ -62,7 +63,6 @@ struct LibraryView: View {
                         message: "Importe ton CV ou ajoute une entrée pour commencer."
                     )
                     .frame(maxWidth: .infinity)
-                    .padding(.top, JTSpacing.xl)
                 } else {
                     LazyVStack(spacing: JTSpacing.m) {
                         ForEach(viewModel.filteredItems) { item in
@@ -71,30 +71,32 @@ struct LibraryView: View {
                     }
                 }
             }
-            .padding(JTSpacing.m)
+            .padding(.horizontal, JTLayout.screenHorizontalPadding)
+            .padding(.top, JTLayout.screenTopPadding)
+            .padding(.bottom, JTLayout.contentBottomClearance)
         }
     }
 
     private var summaryRow: some View {
         HStack(spacing: JTSpacing.m) {
-            summaryStat(value: viewModel.experienceCount, label: "Expériences")
-            summaryStat(value: viewModel.educationCount, label: "Formations")
-            summaryStat(value: viewModel.skillsCount, label: "Compétences")
+            summaryStat(value: viewModel.experienceCount, label: "Expériences", tint: JTColors.softBlue, valueColor: JTColors.accentCyanDark)
+            summaryStat(value: viewModel.educationCount, label: "Formations", tint: JTColors.mint, valueColor: JTColors.success)
+            summaryStat(value: viewModel.skillsCount, label: "Compétences", tint: JTColors.softPeach, valueColor: JTColors.warning)
         }
     }
 
-    private func summaryStat(value: Int, label: String) -> some View {
+    private func summaryStat(value: Int, label: String, tint: Color, valueColor: Color) -> some View {
         VStack(spacing: 2) {
             Text("\(value)")
-                .font(JTTypography.cardTitle)
-                .foregroundStyle(Color.white)
+                .font(JTTypography.statValue)
+                .foregroundStyle(valueColor)
             Text(label)
                 .font(JTTypography.caption)
-                .foregroundStyle(Color.white.opacity(0.8))
+                .foregroundStyle(JTColors.textSecondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, JTSpacing.s)
-        .background(JTColors.primaryNavy, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(tint, in: RoundedRectangle(cornerRadius: JTRadius.md, style: .continuous))
     }
 
     private var filterChips: some View {

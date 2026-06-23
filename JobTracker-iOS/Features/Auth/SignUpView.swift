@@ -7,7 +7,7 @@ struct SignUpView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: JTSpacing.m) {
+                VStack(spacing: JTLayout.sectionSpacing) {
                     JTGlassCard {
                         VStack(spacing: JTSpacing.m) {
                             HStack(spacing: JTSpacing.m) {
@@ -61,19 +61,18 @@ struct SignUpView: View {
                             }
                         }
                     }
-                    .padding(.horizontal, JTSpacing.l)
-                    .padding(.top, JTSpacing.l)
 
                     if viewModel.needsEmailConfirmation {
                         Text("Vérifie ta boîte mail pour confirmer ton compte avant de te connecter.")
                             .font(JTTypography.caption)
                             .foregroundStyle(JTColors.textSecondary)
                             .multilineTextAlignment(.center)
-                            .padding(.horizontal, JTSpacing.l)
                     }
                 }
+                .padding(.horizontal, JTLayout.screenHorizontalPadding)
+                .padding(.top, JTLayout.screenTopPadding)
             }
-            .background(JTColors.appBackground)
+            .background(JTAppBackground())
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Créer un compte")
             .toolbar {

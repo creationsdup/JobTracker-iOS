@@ -1,6 +1,7 @@
 import Foundation
 
 @Observable
+@MainActor
 final class ProfileViewModel {
     enum LoadState: Equatable {
         case loading
@@ -9,16 +10,51 @@ final class ProfileViewModel {
     }
 
     private(set) var profile: UserProfile?
+    private(set) var applications: [JobApplication] = []
     private(set) var state: LoadState = .loading
+    private var hasLoaded = false
     var isSigningOut = false
 
-    func load() async {
-        state = .loading
+    var totalApplications: Int { applications.count }
+
+    var activeApplications: Int {
+        applications.filter { $0.status == .applied || $0.status == .interview }.count
+    }
+
+    var interviewCount: Int {
+        applications.filter { $0.status == .interview }.count
+    }
+
+    var offerCount: Int {
+        applications.filter { $0.status == .offer }.count
+    }
+
+    var responseRate: Int {
+        guard !applications.isEmpty else { return 0 }
+        let responded = applications.filter { $0.status == .interview || $0.status == .offer || $0.status == .rejected }.count
+        return Int((Double(responded) / Double(applications.count) * 100).rounded())
+    }
+
+    var pipelineCounts: [(status: ApplicationStatus, count: Int)] {
+        ApplicationStatus.allCases.map { status in
+            (status, applications.filter { $0.status == status }.count)
+        }
+    }
+
+    func load(force: Bool = false) async {
+        guard force || !hasLoaded else { return }
+        if !hasLoaded {
+            state = .loading
+        }
         do {
-            profile = try await ProfileService.shared.fetchCurrent()
+            async let loadedProfile = ProfileService.shared.fetchCurrent()
+            async let loadedApplications = ApplicationService.shared.fetchAll()
+            profile = try await loadedProfile
+            applications = (try? await loadedApplications) ?? []
             state = .loaded
+            hasLoaded = true
         } catch {
-            state = .error(error.localizedDescription)
+            state = .error(UserFacingError.message(for: error))
         }
     }
 

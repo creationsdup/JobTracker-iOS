@@ -11,7 +11,7 @@ final class ApplicationService {
     }
 
     func fetchAll() async throws -> [JobApplication] {
-        guard let userId = SessionManager.shared.userId else { throw ServiceError.notAuthenticated }
+        guard let userId = await SessionManager.shared.userId else { throw ServiceError.notAuthenticated }
         // "userId" is a legacy Prisma `text` column, compared case-sensitively against
         // auth.uid()::text by RLS — Swift's UUID.uuidString is uppercase, so it must be
         // lowercased to match the lowercase values written by the web app.

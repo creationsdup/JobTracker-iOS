@@ -4,6 +4,11 @@ import SwiftUI
 struct JobTrackerApp: App {
     @State private var sessionManager = SessionManager.shared
 
+    init() {
+        JTNavigationBarAppearance.configure()
+        JTTabBarAppearance.configure()
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {

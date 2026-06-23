@@ -8,14 +8,14 @@ struct JTFilterChip: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(JTTypography.caption)
-                .foregroundStyle(isSelected ? Color.white : JTColors.textPrimary)
+                .font(JTTypography.caption.weight(isSelected ? .semibold : .regular))
+                .foregroundStyle(isSelected ? Color.white : JTColors.textSecondary)
                 .padding(.horizontal, JTSpacing.m)
                 .frame(minHeight: 44)
         }
-        .background(isSelected ? JTColors.accentCyan : .clear, in: Capsule())
-        .background(.ultraThinMaterial, in: Capsule())
-        .buttonStyle(.plain)
+        .background(isSelected ? JTColors.accentCyan : JTColors.cardBackground, in: Capsule())
+        .overlay(Capsule().strokeBorder(isSelected ? Color.clear : JTColors.borderSoft, lineWidth: 1))
+        .buttonStyle(.jtPressable)
     }
 }
 

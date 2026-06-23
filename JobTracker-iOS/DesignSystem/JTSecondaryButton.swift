@@ -11,12 +11,12 @@ struct JTSecondaryButton: View {
                 .foregroundStyle(JTColors.textPrimary)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .background(JTColors.cardBackground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(JTColors.cardBackground, in: RoundedRectangle(cornerRadius: JTRadius.md, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: JTRadius.md, style: .continuous)
                 .strokeBorder(JTColors.borderSoft, lineWidth: 1)
         )
-        .buttonStyle(.plain)
+        .buttonStyle(.jtPressable)
     }
 }
 

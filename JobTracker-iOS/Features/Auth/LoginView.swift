@@ -8,16 +8,15 @@ struct LoginView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: JTSpacing.l) {
+                VStack(spacing: JTLayout.sectionSpacing) {
                     VStack(spacing: JTSpacing.s) {
                         Text("JobTracker")
-                            .font(JTTypography.largeTitle)
+                            .font(JTTypography.brand)
                             .foregroundStyle(JTColors.textPrimary)
                         Text("Suis tes candidatures, en un coup d'œil.")
-                            .font(JTTypography.body)
+                            .font(JTTypography.subtitle)
                             .foregroundStyle(JTColors.textSecondary)
                     }
-                    .padding(.top, JTSpacing.xl)
 
                     JTGlassCard {
                         VStack(spacing: JTSpacing.m) {
@@ -33,7 +32,7 @@ struct LoginView: View {
                             if let errorMessage = viewModel.errorMessage {
                                 Text(errorMessage)
                                     .font(JTTypography.caption)
-                                    .foregroundStyle(JTColors.danger)
+                                    .foregroundStyle(JTColors.dangerText)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
 
@@ -50,15 +49,13 @@ struct LoginView: View {
 
                             Button("Mot de passe oublié ?") {
                                 Task {
-                                    await viewModel.sendPasswordReset()
-                                    isShowingResetConfirmation = true
+                                    isShowingResetConfirmation = await viewModel.sendPasswordReset()
                                 }
                             }
                             .font(JTTypography.caption)
                             .foregroundStyle(JTColors.accentCyan)
                         }
                     }
-                    .padding(.horizontal, JTSpacing.l)
 
                     Button("Pas encore de compte ? Créer un compte") {
                         isShowingSignUp = true
@@ -66,8 +63,10 @@ struct LoginView: View {
                     .font(JTTypography.body)
                     .foregroundStyle(JTColors.accentCyan)
                 }
+                .padding(.horizontal, JTLayout.screenHorizontalPadding)
+                .padding(.top, JTLayout.screenTopPadding)
             }
-            .background(JTColors.appBackground)
+            .background(JTAppBackground())
             .scrollDismissesKeyboard(.interactively)
         }
         .sheet(isPresented: $isShowingSignUp) {

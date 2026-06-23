@@ -16,16 +16,21 @@ struct JTSearchBar: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(JTColors.textSecondary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
+                .accessibilityLabel("Effacer la recherche")
             }
         }
         .padding(.horizontal, JTSpacing.m)
-        .frame(height: 44)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .frame(height: 48)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: JTRadius.lg, style: .continuous))
+        .background(JTColors.glassFill, in: RoundedRectangle(cornerRadius: JTRadius.lg, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(JTColors.borderSoft.opacity(0.6), lineWidth: 1)
+            RoundedRectangle(cornerRadius: JTRadius.lg, style: .continuous)
+                .strokeBorder(JTColors.glassBorder, lineWidth: 1)
         )
+        .jtShadow(.card)
     }
 }
 

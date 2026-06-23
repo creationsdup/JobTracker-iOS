@@ -1,6 +1,7 @@
 import Foundation
 
 @Observable
+@MainActor
 final class ApplicationDetailViewModel {
     enum LoadState: Equatable {
         case loading
@@ -17,7 +18,7 @@ final class ApplicationDetailViewModel {
             steps = try await TimelineService.shared.fetchSteps(applicationId: applicationId)
             state = .loaded
         } catch {
-            state = .error(error.localizedDescription)
+            state = .error(UserFacingError.message(for: error))
         }
     }
 }

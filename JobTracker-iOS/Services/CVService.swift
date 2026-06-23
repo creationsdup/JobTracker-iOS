@@ -11,7 +11,7 @@ final class CVService {
     }
 
     func fetchAll() async throws -> [CVDocument] {
-        guard let userId = SessionManager.shared.userId else { throw ServiceError.notAuthenticated }
+        guard let userId = await SessionManager.shared.userId else { throw ServiceError.notAuthenticated }
         return try await table
             .select()
             .eq("user_id", value: userId)

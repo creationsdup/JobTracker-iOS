@@ -6,11 +6,11 @@ struct ProfileView: View {
     var body: some View {
         NavigationStack {
             content
-                .background(JTColors.appBackground)
+                .background(JTAppBackground())
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar(.hidden, for: .tabBar)
                 .task { await viewModel.load() }
-                .refreshable { await viewModel.load() }
+                .refreshable { await viewModel.load(force: true) }
+                .animation(.snappy(duration: 0.25), value: viewModel.state)
         }
     }
 
@@ -19,6 +19,7 @@ struct ProfileView: View {
         switch viewModel.state {
         case .loading:
             ProgressView()
+                .tint(JTColors.accentCyanDark)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .error(let message):
             JTEmptyState(
@@ -26,75 +27,160 @@ struct ProfileView: View {
                 title: "Impossible de charger le profil",
                 message: message,
                 actionTitle: "Réessayer",
-                action: { Task { await viewModel.load() } }
+                action: { Task { await viewModel.load(force: true) } }
             )
+            .padding(JTSpacing.m)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .loaded:
             if let profile = viewModel.profile {
                 loadedContent(profile)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
         }
     }
 
     private func loadedContent(_ profile: UserProfile) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: JTSpacing.l) {
-                Text("Profil")
-                    .font(JTTypography.largeTitle)
-                    .foregroundStyle(JTColors.textPrimary)
-
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: JTLayout.sectionSpacing) {
+                title
                 header(profile)
+                statsSection
                 infoSection(profile)
+                settingsSection
 
                 JTPrimaryButton(title: viewModel.isSigningOut ? "Déconnexion…" : "Se déconnecter") {
                     Task { await viewModel.signOut() }
                 }
                 .disabled(viewModel.isSigningOut)
+                .opacity(viewModel.isSigningOut ? 0.65 : 1)
             }
-            .padding(JTSpacing.m)
+            .padding(.horizontal, JTLayout.screenHorizontalPadding)
+            .padding(.top, JTLayout.screenTopPadding)
+            .padding(.bottom, JTLayout.contentBottomClearance)
         }
+    }
+
+    private var title: some View {
+        JTPageHeader(title: "Profil", subtitle: "Statistiques et préférences")
     }
 
     private func header(_ profile: UserProfile) -> some View {
         JTGlassCard {
             HStack(spacing: JTSpacing.m) {
                 ZStack {
-                    Circle().fill(JTColors.accentCyan)
+                    Circle().fill(JTColors.primaryGradient)
                     Text(initials(for: profile.fullName))
-                        .font(JTTypography.cardTitle)
-                        .foregroundStyle(Color.white)
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(JTColors.textPrimary)
                 }
-                .frame(width: 56, height: 56)
+                .frame(width: 60, height: 60)
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(profile.fullName.isEmpty ? "Sans nom" : profile.fullName)
                         .font(JTTypography.cardTitle)
                         .foregroundStyle(JTColors.textPrimary)
                     Text(profile.email)
                         .font(JTTypography.caption)
                         .foregroundStyle(JTColors.textSecondary)
+                    if let title = profile.title, !title.isEmpty {
+                        Text(title)
+                            .font(JTTypography.caption)
+                            .foregroundStyle(JTColors.textSecondary)
+                    }
                 }
                 Spacer()
             }
         }
     }
 
+    private var statsSection: some View {
+        VStack(alignment: .leading, spacing: JTSpacing.s) {
+            JTSectionHeader(title: "Statistiques")
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: JTSpacing.m) {
+                JTStatTile(title: "Total", value: "\(viewModel.totalApplications)", iconName: "folder.fill", tint: JTColors.softBlue)
+                JTStatTile(title: "En cours", value: "\(viewModel.activeApplications)", iconName: "clock.fill", tint: JTColors.mint)
+                JTStatTile(title: "Entretiens", value: "\(viewModel.interviewCount)", iconName: "person.2.fill", tint: JTColors.softPeach)
+                JTStatTile(title: "Offres", value: "\(viewModel.offerCount)", iconName: "sparkles", tint: JTColors.lavender)
+            }
+
+            statusDonutCard
+
+            JTGlassCard {
+                VStack(alignment: .leading, spacing: JTSpacing.m) {
+                    HStack {
+                        Text("Taux de réponse")
+                            .font(JTTypography.cardTitle)
+                            .foregroundStyle(JTColors.textPrimary)
+                        Spacer()
+                        Text("\(viewModel.responseRate)%")
+                            .font(JTTypography.cardTitle)
+                            .foregroundStyle(JTColors.accentCyanDark)
+                    }
+                    GeometryReader { proxy in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(JTColors.softBlue)
+                            Capsule()
+                                .fill(JTColors.responseGradient)
+                                .frame(width: proxy.size.width * min(Double(viewModel.responseRate) / 100, 1))
+                        }
+                    }
+                    .frame(height: 12)
+                }
+            }
+        }
+    }
+
+    private var statusSegments: [JTDonutSegment] {
+        let counts = Dictionary(uniqueKeysWithValues: viewModel.pipelineCounts.map { ($0.status, $0.count) })
+        return [
+            JTDonutSegment(label: "En cours", value: counts[.applied] ?? 0, color: JTColors.softBlue),
+            JTDonutSegment(label: "Entretiens", value: counts[.interview] ?? 0, color: JTColors.softPeach),
+            JTDonutSegment(label: "Offres", value: counts[.offer] ?? 0, color: JTColors.mint),
+            JTDonutSegment(label: "Refusées", value: counts[.rejected] ?? 0, color: JTColors.lavender)
+        ]
+    }
+
+    private var statusDonutCard: some View {
+        VStack(alignment: .leading, spacing: JTSpacing.s) {
+            Text("Répartition des statuts")
+                .font(JTTypography.cardTitle)
+                .foregroundStyle(JTColors.textPrimary)
+            JTGlassCard {
+                JTDonutChart(segments: statusSegments)
+            }
+        }
+    }
+
     private func infoSection(_ profile: UserProfile) -> some View {
-        JTGlassCard {
-            VStack(alignment: .leading, spacing: JTSpacing.s) {
-                if let title = profile.title, !title.isEmpty {
-                    infoRow(iconName: "briefcase", text: title)
+        VStack(alignment: .leading, spacing: JTSpacing.s) {
+            JTSectionHeader(title: "Informations")
+            JTGlassCard {
+                VStack(alignment: .leading, spacing: JTSpacing.m) {
+                    if let location = profile.location, !location.isEmpty {
+                        infoRow(iconName: "mappin.and.ellipse", text: location)
+                    }
+                    if let phone = profile.phone, !phone.isEmpty {
+                        infoRow(iconName: "phone", text: phone)
+                    }
+                    infoRow(
+                        iconName: "bell",
+                        text: profile.remindersEnabled ? "Rappels de relance activés" : "Rappels de relance désactivés"
+                    )
                 }
-                if let location = profile.location, !location.isEmpty {
-                    infoRow(iconName: "mappin.and.ellipse", text: location)
+            }
+        }
+    }
+
+    private var settingsSection: some View {
+        VStack(alignment: .leading, spacing: JTSpacing.s) {
+            JTSectionHeader(title: "Paramètres")
+            JTGlassCard {
+                VStack(spacing: JTSpacing.m) {
+                    settingsRow("Notifications", iconName: "bell.fill")
+                    settingsRow("Export CSV", iconName: "square.and.arrow.down.fill")
+                    settingsRow("Apparence", iconName: "paintpalette.fill")
+                    settingsRow("Données", iconName: "externaldrive.fill")
                 }
-                if let phone = profile.phone, !phone.isEmpty {
-                    infoRow(iconName: "phone", text: phone)
-                }
-                infoRow(
-                    iconName: "bell",
-                    text: profile.remindersEnabled ? "Rappels de relance activés" : "Rappels de relance désactivés"
-                )
             }
         }
     }
@@ -103,6 +189,21 @@ struct ProfileView: View {
         Label(text, systemImage: iconName)
             .font(JTTypography.body)
             .foregroundStyle(JTColors.textPrimary)
+    }
+
+    /// Not wired to a destination yet — intentionally has no chevron or button styling
+    /// so it doesn't look tappable (see UX audit: rows styled like navigation with no
+    /// actual destination create a false affordance).
+    private func settingsRow(_ title: String, iconName: String) -> some View {
+        HStack {
+            Label(title, systemImage: iconName)
+                .font(JTTypography.body)
+                .foregroundStyle(JTColors.textPrimary)
+            Spacer()
+            Text("Bientôt")
+                .font(JTTypography.caption)
+                .foregroundStyle(JTColors.textSecondary)
+        }
     }
 
     private func initials(for fullName: String) -> String {

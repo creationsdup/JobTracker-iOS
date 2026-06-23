@@ -50,7 +50,7 @@ final class ATSService {
     """
 
     func fetchAll() async throws -> [ATSAnalysis] {
-        guard let userId = SessionManager.shared.userId else { throw ServiceError.notAuthenticated }
+        guard let userId = await SessionManager.shared.userId else { throw ServiceError.notAuthenticated }
         return try await table
             .select()
             .eq("user_id", value: userId)
@@ -60,7 +60,7 @@ final class ATSService {
     }
 
     func analyze(cvId: UUID, title: String, jobDescription: String? = nil) async throws -> ATSAnalysis {
-        guard let userId = SessionManager.shared.userId else { throw ServiceError.notAuthenticated }
+        guard let userId = await SessionManager.shared.userId else { throw ServiceError.notAuthenticated }
 
         let cv: CVDocument = try await SupabaseManager.shared.client
             .from("cv_documents")

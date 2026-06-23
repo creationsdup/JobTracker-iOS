@@ -9,9 +9,13 @@ struct JTEmptyState: View {
 
     var body: some View {
         VStack(spacing: JTSpacing.m) {
-            Image(systemName: iconName)
-                .font(.system(size: 40))
-                .foregroundStyle(JTColors.textSecondary)
+            ZStack {
+                Circle().fill(JTColors.softBlue)
+                Image(systemName: iconName)
+                    .font(.system(size: 30, weight: .semibold))
+                    .foregroundStyle(JTColors.accentCyanDark)
+            }
+            .frame(width: 72, height: 72)
             Text(title)
                 .font(JTTypography.sectionTitle)
                 .foregroundStyle(JTColors.textPrimary)
@@ -25,6 +29,8 @@ struct JTEmptyState: View {
             }
         }
         .padding(JTSpacing.xl)
+        .frame(maxWidth: .infinity)
+        .background(JTColors.glassFill, in: RoundedRectangle(cornerRadius: JTRadius.xl, style: .continuous))
     }
 }
 

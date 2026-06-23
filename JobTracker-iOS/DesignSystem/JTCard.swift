@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct JTCard<Content: View>: View {
-    var cornerRadius: CGFloat = 24
+    var cornerRadius: CGFloat = JTRadius.xl
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -12,7 +12,8 @@ struct JTCard<Content: View>: View {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .strokeBorder(JTColors.borderSoft.opacity(0.6), lineWidth: 1)
             )
-            .shadow(color: JTColors.primaryNavy.opacity(0.06), radius: 16, x: 0, y: 6)
+            .jtShadow(.card)
+            .transition(.jtCardAppear)
     }
 }
 

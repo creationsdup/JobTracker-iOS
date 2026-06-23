@@ -2,6 +2,7 @@ import Foundation
 import Supabase
 
 @Observable
+@MainActor
 final class SessionManager {
     static let shared = SessionManager()
 

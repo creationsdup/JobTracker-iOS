@@ -4,26 +4,36 @@ struct MainTabView: View {
     @State private var selectedTab = 0
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            TabView(selection: $selectedTab) {
-                DashboardView()
-                    .tag(0)
+        TabView(selection: $selectedTab) {
+            DashboardView()
+                .tabItem {
+                    Label("Accueil", systemImage: "house")
+                }
+                .tag(0)
 
-                ApplicationsListView()
-                    .tag(1)
+            ApplicationsListView()
+                .tabItem {
+                    Label("Candidatures", systemImage: "briefcase")
+                }
+                .tag(1)
 
-                NewApplicationView(onSaved: { selectedTab = 1 })
-                    .tag(2)
+            NewApplicationView(onSaved: { _ in selectedTab = 1 })
+                .tabItem {
+                    Label("Ajouter", systemImage: "plus.circle")
+                }
+                .tag(2)
 
-                LibraryView()
-                    .tag(3)
+            LibraryView()
+                .tabItem {
+                    Label("Bibliothèque", systemImage: "books.vertical")
+                }
+                .tag(3)
 
-                ProfileView()
-                    .tag(4)
-            }
-
-            JTBottomTabBar(selection: $selectedTab)
-                .padding(.bottom, JTSpacing.s)
+            ProfileView()
+                .tabItem {
+                    Label("Profil", systemImage: "person.crop.circle")
+                }
+                .tag(4)
         }
     }
 }
