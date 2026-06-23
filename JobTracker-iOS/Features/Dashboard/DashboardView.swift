@@ -70,20 +70,20 @@ struct DashboardView: View {
 
     private var kpiGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: JTSpacing.m) {
-            JTStatTile(title: "Total", value: "\(viewModel.totalCount)", iconName: "folder.fill", tint: JTColors.softBlue)
-            JTStatTile(title: "En cours", value: "\(viewModel.inProgressCount)", iconName: "clock.fill", tint: JTColors.mint)
-            JTStatTile(title: "Entretiens", value: "\(viewModel.interviewCount)", iconName: "person.2.fill", tint: JTColors.softPeach)
-            JTStatTile(title: "Offres", value: "\(viewModel.offerCount)", iconName: "sparkles", tint: JTColors.lavender)
+            JTStatTile(title: "Total", value: "\(viewModel.totalCount)", iconName: "folder.fill", tint: JTColors.sky.opacity(0.35))
+            JTStatTile(title: "En cours", value: "\(viewModel.inProgressCount)", iconName: "clock.fill", tint: JTColors.statusTint(.applied))
+            JTStatTile(title: "Entretiens", value: "\(viewModel.interviewCount)", iconName: "person.2.fill", tint: JTColors.statusTint(.interview))
+            JTStatTile(title: "Offres", value: "\(viewModel.offerCount)", iconName: "sparkles", tint: JTColors.statusTint(.offer))
         }
     }
 
     private var statusSegments: [JTDonutSegment] {
         let counts = Dictionary(uniqueKeysWithValues: viewModel.pipelineCounts.map { ($0.status, $0.count) })
         return [
-            JTDonutSegment(label: "En cours", value: counts[.applied] ?? 0, color: JTColors.softBlue),
-            JTDonutSegment(label: "Entretiens", value: counts[.interview] ?? 0, color: JTColors.softPeach),
-            JTDonutSegment(label: "Offres", value: counts[.offer] ?? 0, color: JTColors.mint),
-            JTDonutSegment(label: "Refusées", value: counts[.rejected] ?? 0, color: JTColors.lavender)
+            JTDonutSegment(label: "En cours", value: counts[.applied] ?? 0, color: JTColors.teal),
+            JTDonutSegment(label: "Entretiens", value: counts[.interview] ?? 0, color: JTColors.amber),
+            JTDonutSegment(label: "Offres", value: counts[.offer] ?? 0, color: JTColors.success),
+            JTDonutSegment(label: "Refusées", value: counts[.rejected] ?? 0, color: JTColors.danger)
         ]
     }
 
@@ -116,7 +116,7 @@ struct DashboardView: View {
 
                 GeometryReader { proxy in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(JTColors.softBlue)
+                        Capsule().fill(JTColors.sky.opacity(0.35))
                         Capsule()
                             .fill(JTColors.primaryGradient)
                             .frame(width: proxy.size.width * viewModel.weeklyGoalProgress)
@@ -131,7 +131,7 @@ struct DashboardView: View {
         JTGlassCard {
             HStack(alignment: .top, spacing: JTSpacing.m) {
                 ZStack {
-                    Circle().fill(JTColors.softPeach)
+                    Circle().fill(JTColors.amber.opacity(0.18))
                     Image(systemName: "sparkles")
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(JTColors.warning)
