@@ -71,7 +71,7 @@ struct ProfileView: View {
                     Circle().fill(JTColors.primaryGradient)
                     Text(initials(for: profile.fullName))
                         .font(.title3.weight(.bold))
-                        .foregroundStyle(JTColors.textPrimary)
+                        .foregroundStyle(Color.white)
                 }
                 .frame(width: 60, height: 60)
 
@@ -97,10 +97,10 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: JTSpacing.s) {
             JTSectionHeader(title: "Statistiques")
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: JTSpacing.m) {
-                JTStatTile(title: "Total", value: "\(viewModel.totalApplications)", iconName: "folder.fill", tint: JTColors.softBlue)
-                JTStatTile(title: "En cours", value: "\(viewModel.activeApplications)", iconName: "clock.fill", tint: JTColors.mint)
-                JTStatTile(title: "Entretiens", value: "\(viewModel.interviewCount)", iconName: "person.2.fill", tint: JTColors.softPeach)
-                JTStatTile(title: "Offres", value: "\(viewModel.offerCount)", iconName: "sparkles", tint: JTColors.lavender)
+                JTStatTile(title: "Total", value: "\(viewModel.totalApplications)", iconName: "folder.fill", tint: JTColors.sky.opacity(0.35))
+                JTStatTile(title: "En cours", value: "\(viewModel.activeApplications)", iconName: "clock.fill", tint: JTColors.statusTint(.applied))
+                JTStatTile(title: "Entretiens", value: "\(viewModel.interviewCount)", iconName: "person.2.fill", tint: JTColors.statusTint(.interview))
+                JTStatTile(title: "Offres", value: "\(viewModel.offerCount)", iconName: "sparkles", tint: JTColors.statusTint(.offer))
             }
 
             statusDonutCard
@@ -118,7 +118,7 @@ struct ProfileView: View {
                     }
                     GeometryReader { proxy in
                         ZStack(alignment: .leading) {
-                            Capsule().fill(JTColors.softBlue)
+                            Capsule().fill(JTColors.sky.opacity(0.35))
                             Capsule()
                                 .fill(JTColors.responseGradient)
                                 .frame(width: proxy.size.width * min(Double(viewModel.responseRate) / 100, 1))
@@ -133,10 +133,10 @@ struct ProfileView: View {
     private var statusSegments: [JTDonutSegment] {
         let counts = Dictionary(uniqueKeysWithValues: viewModel.pipelineCounts.map { ($0.status, $0.count) })
         return [
-            JTDonutSegment(label: "En cours", value: counts[.applied] ?? 0, color: JTColors.softBlue),
-            JTDonutSegment(label: "Entretiens", value: counts[.interview] ?? 0, color: JTColors.softPeach),
-            JTDonutSegment(label: "Offres", value: counts[.offer] ?? 0, color: JTColors.mint),
-            JTDonutSegment(label: "Refusées", value: counts[.rejected] ?? 0, color: JTColors.lavender)
+            JTDonutSegment(label: "En cours", value: counts[.applied] ?? 0, color: JTColors.teal),
+            JTDonutSegment(label: "Entretiens", value: counts[.interview] ?? 0, color: JTColors.amber),
+            JTDonutSegment(label: "Offres", value: counts[.offer] ?? 0, color: JTColors.success),
+            JTDonutSegment(label: "Refusées", value: counts[.rejected] ?? 0, color: JTColors.danger)
         ]
     }
 
