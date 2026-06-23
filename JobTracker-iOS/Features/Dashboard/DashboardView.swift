@@ -49,7 +49,7 @@ struct DashboardView: View {
                     actionsSection
                 }
                 .padding(.horizontal, JTLayout.screenHorizontalPadding)
-                .padding(.top, JTLayout.screenTopPadding)
+                .padding(.top, JTLayout.screenTopPadding + JTSpacing.s)
                 .padding(.bottom, JTLayout.contentBottomClearance)
             }
             .transition(.opacity.combined(with: .move(edge: .bottom)))
@@ -77,6 +77,7 @@ struct DashboardView: View {
     private var statusSegments: [JTDonutSegment] {
         let counts = Dictionary(uniqueKeysWithValues: viewModel.pipelineCounts.map { ($0.status, $0.count) })
         return [
+            JTDonutSegment(label: "À postuler", value: counts[.toApply] ?? 0, color: JTColors.sky),
             JTDonutSegment(label: "En cours", value: counts[.applied] ?? 0, color: JTColors.teal),
             JTDonutSegment(label: "Entretiens", value: counts[.interview] ?? 0, color: JTColors.amber),
             JTDonutSegment(label: "Offres", value: counts[.offer] ?? 0, color: JTColors.success),
@@ -106,6 +107,7 @@ struct DashboardView: View {
                         lineWidth: 14,
                         layout: .belowLegend
                     )
+                    .padding(.top, JTSpacing.s)
                 }
             }
         }
@@ -205,28 +207,28 @@ struct DashboardView: View {
     }
 
     private func actionCard(_ action: DashboardAction) -> some View {
-        JTFlatCard {
-            HStack(alignment: .top, spacing: JTSpacing.m) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: JTRadius.sm, style: .continuous)
-                        .fill(action.tint)
-                    Image(systemName: action.iconName)
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(.white)
-                }
-                .frame(width: 42, height: 42)
-
-                VStack(alignment: .leading, spacing: JTSpacing.xs) {
-                    Text(action.title)
-                        .font(JTTypography.cardTitle)
-                        .foregroundStyle(JTColors.textPrimary)
-                    Text(action.subtitle)
-                        .font(JTTypography.caption)
-                        .foregroundStyle(JTColors.textSecondary)
-                }
-                Spacer()
+        HStack(alignment: .top, spacing: JTSpacing.m) {
+            ZStack {
+                RoundedRectangle(cornerRadius: JTRadius.sm, style: .continuous)
+                    .fill(action.tint)
+                Image(systemName: action.iconName)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.white)
             }
+            .frame(width: 42, height: 42)
+
+            VStack(alignment: .leading, spacing: JTSpacing.xs) {
+                Text(action.title)
+                    .font(JTTypography.cardTitle)
+                    .foregroundStyle(JTColors.textPrimary)
+                Text(action.subtitle)
+                    .font(JTTypography.caption)
+                    .foregroundStyle(JTColors.textSecondary)
+            }
+            Spacer()
         }
+        .padding(JTSpacing.m)
+        .background(action.tint.opacity(0.14), in: RoundedRectangle(cornerRadius: JTRadius.xl, style: .continuous))
     }
 }
 

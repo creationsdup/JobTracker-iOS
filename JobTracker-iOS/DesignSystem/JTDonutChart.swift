@@ -116,19 +116,23 @@ struct JTDonutChart: View {
     }
 
     private var belowLegendView: some View {
-        HStack(spacing: JTSpacing.m) {
-            ForEach(segments) { segment in
-                HStack(spacing: JTSpacing.xs) {
-                    Circle()
-                        .fill(segment.color)
-                        .frame(width: 8, height: 8)
-                    Text(segment.label)
-                        .font(JTTypography.caption)
-                        .foregroundStyle(JTColors.textSecondary)
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: JTSpacing.s) {
+                ForEach(segments) { segment in
+                    HStack(spacing: 4) {
+                        Circle()
+                            .fill(segment.color)
+                            .frame(width: 6, height: 6)
+                        Text(segment.label)
+                            .font(.caption2)
+                            .foregroundStyle(JTColors.textSecondary)
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .center)
         }
-        .frame(maxWidth: .infinity, alignment: .center)
     }
 
     private func fraction(of segment: JTDonutSegment) -> CGFloat {

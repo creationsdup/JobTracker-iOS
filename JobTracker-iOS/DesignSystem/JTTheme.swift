@@ -64,6 +64,17 @@ enum JTColors {
         }
     }
 
+    /// Saturated status color used for the leading accent bar on list rows.
+    static func statusBarColor(_ status: ApplicationStatus) -> Color {
+        switch status {
+        case .toApply: sky
+        case .applied: teal
+        case .interview: amber
+        case .offer: success
+        case .rejected: danger
+        }
+    }
+
     static func statusText(_ status: ApplicationStatus) -> Color {
         switch status {
         case .rejected: dangerText
@@ -107,9 +118,6 @@ struct JTShadowStyle {
     static let card = JTShadowStyle(color: Color(hex: 0x1E325A).opacity(0.06), radius: 12, x: 0, y: 8)
     /// Slightly more present, for elements that should feel raised above the background (tab bar, primary actions).
     static let floating = JTShadowStyle(color: Color(hex: 0x1E325A).opacity(0.10), radius: 16, x: 0, y: 10)
-    /// Near-invisible shadow for the flat/mat card style (Dashboard) — just enough
-    /// lift to separate a card from the white background, no visible halo.
-    static let flat = JTShadowStyle(color: Color(hex: 0x1E325A).opacity(0.04), radius: 6, x: 0, y: 3)
 }
 
 extension View {
