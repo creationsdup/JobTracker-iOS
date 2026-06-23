@@ -9,11 +9,11 @@ struct JTFilterChip: View {
         Button(action: action) {
             Text(title)
                 .font(JTTypography.caption.weight(isSelected ? .semibold : .regular))
-                .foregroundStyle(isSelected ? Color.white : JTColors.textSecondary)
+                .foregroundStyle(isSelected ? JTColors.primaryNavy : JTColors.textSecondary)
                 .padding(.horizontal, JTSpacing.m)
                 .frame(minHeight: 44)
         }
-        .background(isSelected ? JTColors.accentCyan : JTColors.cardBackground, in: Capsule())
+        .background(isSelected ? JTColors.sky : JTColors.cardBackground, in: Capsule())
         .overlay(Capsule().strokeBorder(isSelected ? Color.clear : JTColors.borderSoft, lineWidth: 1))
         .buttonStyle(.jtPressable)
     }
