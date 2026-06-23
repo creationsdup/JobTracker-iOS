@@ -13,13 +13,9 @@ enum JTColors {
     static let orange = Color(hex: 0xFB8500)
 
     // MARK: Brand
-    static let pastelBlue = Color(hex: 0x5B8FD4)
     static let accentCyan = teal
     static let accentCyanDark = Color(hex: 0x1A7E96)
-    static let accent = Color(hex: 0xE9695C)
 
-    static let gradientBlueStart = Color(hex: 0x7BB0E4)
-    static let gradientBlueEnd = Color(hex: 0xA8C8E8)
     static let primaryGradient = LinearGradient(
         colors: [navy, teal],
         startPoint: .topLeading,
@@ -34,13 +30,6 @@ enum JTColors {
 
     // MARK: App background
     static let appBackground = Color.white
-
-    // MARK: Icon tints (deprecated — being migrated off in Tasks 4-11, deleted in Task 12)
-    static let softBlue = Color(hex: 0xE3EEFB)
-    static let mint = Color(hex: 0xDDF3E4)
-    static let softPeach = Color(hex: 0xFBE4D8)
-    static let lavender = Color(hex: 0xECE6FB)
-    static let peach = softPeach
 
     // MARK: Neutrals
     static let primaryNavy = navy
