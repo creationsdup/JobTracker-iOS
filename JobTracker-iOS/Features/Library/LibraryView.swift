@@ -79,9 +79,9 @@ struct LibraryView: View {
 
     private var summaryRow: some View {
         HStack(spacing: JTSpacing.m) {
-            summaryStat(value: viewModel.experienceCount, label: "Expériences", tint: JTColors.softBlue, valueColor: JTColors.accentCyanDark)
-            summaryStat(value: viewModel.educationCount, label: "Formations", tint: JTColors.mint, valueColor: JTColors.success)
-            summaryStat(value: viewModel.skillsCount, label: "Compétences", tint: JTColors.softPeach, valueColor: JTColors.warning)
+            summaryStat(value: viewModel.experienceCount, label: "Expériences", tint: JTColors.sky.opacity(0.35), valueColor: JTColors.accentCyanDark)
+            summaryStat(value: viewModel.educationCount, label: "Formations", tint: JTColors.success.opacity(0.16), valueColor: JTColors.success)
+            summaryStat(value: viewModel.skillsCount, label: "Compétences", tint: JTColors.amber.opacity(0.18), valueColor: JTColors.warning)
         }
     }
 
