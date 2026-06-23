@@ -54,7 +54,7 @@ final class JobApplicationTests: XCTestCase {
     }
 
     func testStatusDbValuesMatchPostgresEnum() {
-        XCTAssertEqual(ApplicationStatus.toApply.dbValue, "WISHLIST")
+        XCTAssertEqual(ApplicationStatus.toApply.dbValue, "SAVED")
         XCTAssertEqual(ApplicationStatus.applied.dbValue, "APPLIED")
         XCTAssertEqual(ApplicationStatus.interview.dbValue, "INTERVIEW")
         XCTAssertEqual(ApplicationStatus.offer.dbValue, "OFFER")
