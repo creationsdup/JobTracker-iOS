@@ -2,6 +2,8 @@ import SwiftUI
 
 struct DashboardView: View {
     @State private var viewModel = DashboardViewModel()
+    @AppStorage("dashboard.kpiDisplayMode") private var kpiDisplayMode: DashboardKPIDisplayMode = .cases
+    @State private var selectedActionIndex = 0
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -42,24 +44,26 @@ struct DashboardView: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: JTLayout.sectionSpacing) {
                     header
-                    kpiGrid
-                    statusDistributionCard
+                    overviewCard
                     weeklyGoalCard
-                    nextActionCard
-                    todaySection
-                    recentActivitySection
+                    actionsSection
                 }
                 .padding(.horizontal, JTLayout.screenHorizontalPadding)
                 .padding(.top, JTLayout.screenTopPadding)
                 .padding(.bottom, JTLayout.contentBottomClearance)
             }
             .transition(.opacity.combined(with: .move(edge: .bottom)))
+            .onChange(of: viewModel.actions.count) { _, newCount in
+                if selectedActionIndex >= newCount {
+                    selectedActionIndex = max(0, newCount - 1)
+                }
+            }
         }
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: JTSpacing.xs) {
-            JTPageHeader(title: "Bonjour Maël 👋", subtitle: "Voici le suivi de tes candidatures")
+            JTPageHeader(title: "Bonjour Maël 👋")
             Text(Self.dateFormatter.string(from: Date()).capitalized)
                 .font(JTTypography.caption)
                 .foregroundStyle(JTColors.textSecondary.opacity(0.85))
@@ -68,14 +72,7 @@ struct DashboardView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var kpiGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: JTSpacing.m) {
-            JTStatTile(title: "Total", value: "\(viewModel.totalCount)", iconName: "folder.fill", tint: JTColors.sky.opacity(0.35))
-            JTStatTile(title: "En cours", value: "\(viewModel.inProgressCount)", iconName: "clock.fill", tint: JTColors.statusTint(.applied))
-            JTStatTile(title: "Entretiens", value: "\(viewModel.interviewCount)", iconName: "person.2.fill", tint: JTColors.statusTint(.interview))
-            JTStatTile(title: "Offres", value: "\(viewModel.offerCount)", iconName: "sparkles", tint: JTColors.statusTint(.offer))
-        }
-    }
+    // MARK: Vue d'ensemble
 
     private var statusSegments: [JTDonutSegment] {
         let counts = Dictionary(uniqueKeysWithValues: viewModel.pipelineCounts.map { ($0.status, $0.count) })
@@ -87,17 +84,46 @@ struct DashboardView: View {
         ]
     }
 
-    private var statusDistributionCard: some View {
-        VStack(alignment: .leading, spacing: JTSpacing.s) {
-            JTSectionHeader(title: "Statistiques")
-            JTGlassCard {
-                JTDonutChart(segments: statusSegments)
+    private var overviewCard: some View {
+        JTFlatCard {
+            VStack(alignment: .leading, spacing: JTSpacing.m) {
+                HStack {
+                    Text("Vue d'ensemble")
+                        .font(JTTypography.cardTitle)
+                        .foregroundStyle(JTColors.textPrimary)
+                    Spacer()
+                    KPIDisplayModeToggle(mode: $kpiDisplayMode)
+                }
+
+                switch kpiDisplayMode {
+                case .cases:
+                    kpiGrid
+                case .graph:
+                    JTDonutChart(
+                        segments: statusSegments,
+                        centerLabel: "total",
+                        diameter: 140,
+                        lineWidth: 14,
+                        layout: .belowLegend
+                    )
+                }
             }
         }
     }
 
+    private var kpiGrid: some View {
+        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: JTSpacing.s) {
+            JTFlatStatTile(title: "Total", value: "\(viewModel.totalCount)", tint: JTColors.sky.opacity(0.35))
+            JTFlatStatTile(title: "En cours", value: "\(viewModel.inProgressCount)", tint: JTColors.statusTint(.applied))
+            JTFlatStatTile(title: "Entretiens", value: "\(viewModel.interviewCount)", tint: JTColors.statusTint(.interview))
+            JTFlatStatTile(title: "Offres", value: "\(viewModel.offerCount)", tint: JTColors.statusTint(.offer))
+        }
+    }
+
+    // MARK: Objectif de la semaine
+
     private var weeklyGoalCard: some View {
-        JTGlassCard {
+        JTFlatCard {
             VStack(alignment: .leading, spacing: JTSpacing.m) {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 3) {
@@ -127,26 +153,74 @@ struct DashboardView: View {
         }
     }
 
-    private var nextActionCard: some View {
-        JTGlassCard {
+    // MARK: Prochaines actions
+
+    private var actionsSection: some View {
+        VStack(alignment: .leading, spacing: JTSpacing.s) {
+            HStack(spacing: JTSpacing.s) {
+                Text("Prochaines actions")
+                    .font(JTTypography.sectionTitle)
+                    .foregroundStyle(JTColors.textPrimary)
+                if !viewModel.actions.isEmpty {
+                    Text("\(viewModel.actions.count)")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 20, height: 20)
+                        .background(JTColors.primaryNavy, in: Circle())
+                }
+            }
+
+            if viewModel.actions.isEmpty {
+                actionCard(
+                    DashboardAction(
+                        id: UUID(),
+                        iconName: "checkmark.circle",
+                        tint: JTColors.success,
+                        title: "Aucune action en attente",
+                        subtitle: "Ton pipeline est à jour."
+                    )
+                )
+            } else {
+                TabView(selection: $selectedActionIndex) {
+                    ForEach(Array(viewModel.actions.enumerated()), id: \.offset) { index, action in
+                        actionCard(action)
+                            .tag(index)
+                    }
+                }
+                .frame(height: 100)
+                .tabViewStyle(.page(indexDisplayMode: .never))
+
+                if viewModel.actions.count > 1 {
+                    HStack(spacing: 5) {
+                        ForEach(viewModel.actions.indices, id: \.self) { index in
+                            Circle()
+                                .fill(index == selectedActionIndex ? JTColors.primaryNavy : JTColors.borderSoft)
+                                .frame(width: 6, height: 6)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+        }
+    }
+
+    private func actionCard(_ action: DashboardAction) -> some View {
+        JTFlatCard {
             HStack(alignment: .top, spacing: JTSpacing.m) {
                 ZStack {
-                    Circle().fill(JTColors.amber.opacity(0.18))
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(JTColors.warning)
+                    RoundedRectangle(cornerRadius: JTRadius.sm, style: .continuous)
+                        .fill(action.tint)
+                    Image(systemName: action.iconName)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(.white)
                 }
-                .frame(width: 46, height: 46)
+                .frame(width: 42, height: 42)
 
                 VStack(alignment: .leading, spacing: JTSpacing.xs) {
-                    Text("Prochaine action")
-                        .font(JTTypography.eyebrow)
-                        .textCase(.uppercase)
-                        .foregroundStyle(JTColors.textSecondary)
-                    Text(viewModel.nextActionTitle)
+                    Text(action.title)
                         .font(JTTypography.cardTitle)
                         .foregroundStyle(JTColors.textPrimary)
-                    Text(viewModel.nextActionSubtitle)
+                    Text(action.subtitle)
                         .font(JTTypography.caption)
                         .foregroundStyle(JTColors.textSecondary)
                 }
@@ -154,58 +228,34 @@ struct DashboardView: View {
             }
         }
     }
+}
 
-    private var todaySection: some View {
-        VStack(alignment: .leading, spacing: JTSpacing.s) {
-            JTSectionHeader(title: "À faire aujourd'hui")
-            VStack(spacing: JTSpacing.s) {
-                if viewModel.todayActions.isEmpty {
-                    todoRow("Garder ton pipeline à jour", iconName: "checkmark.circle")
-                } else {
-                    ForEach(Array(viewModel.todayActions.enumerated()), id: \.offset) { _, action in
-                        todoRow(action, iconName: "checkmark.circle")
-                    }
-                }
-            }
+/// Small pill-shaped segmented control toggling the "Vue d'ensemble" card
+/// between its Cases and Graph display modes.
+private struct KPIDisplayModeToggle: View {
+    @Binding var mode: DashboardKPIDisplayMode
+
+    var body: some View {
+        HStack(spacing: 2) {
+            modeButton(.cases, label: "Cases")
+            modeButton(.graph, label: "Graph")
         }
+        .padding(3)
+        .background(JTColors.sky.opacity(0.25), in: Capsule())
     }
 
-    private func todoRow(_ title: String, iconName: String) -> some View {
-        HStack(spacing: JTSpacing.m) {
-            Image(systemName: iconName)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(JTColors.accentCyanDark)
-            Text(title)
-                .font(JTTypography.body)
-                .foregroundStyle(JTColors.textPrimary)
-            Spacer()
+    private func modeButton(_ value: DashboardKPIDisplayMode, label: String) -> some View {
+        Button {
+            withAnimation(.snappy(duration: 0.2)) { mode = value }
+        } label: {
+            Text(label)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(mode == value ? .white : JTColors.textSecondary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 5)
+                .background(mode == value ? JTColors.primaryNavy : Color.clear, in: Capsule())
         }
-        .padding(JTSpacing.m)
-        .background(Color.white.opacity(0.74), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.86), lineWidth: 1)
-        )
-    }
-
-    private var recentActivitySection: some View {
-        VStack(alignment: .leading, spacing: JTSpacing.s) {
-            JTSectionHeader(title: "Candidatures récentes")
-
-            if viewModel.recentApplications.isEmpty {
-                JTEmptyState(
-                    iconName: "clock",
-                    title: "Aucune activité récente",
-                    message: "Les dernières candidatures apparaîtront ici."
-                )
-            } else {
-                VStack(spacing: JTSpacing.s) {
-                    ForEach(viewModel.recentApplications) { application in
-                        JTApplicationCard(application: application)
-                    }
-                }
-            }
-        }
+        .buttonStyle(.plain)
     }
 }
 
