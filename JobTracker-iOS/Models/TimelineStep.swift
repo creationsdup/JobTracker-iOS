@@ -30,6 +30,28 @@ struct TimelineStep: Identifiable, Codable, Hashable {
         case id, applicationId, title, date, time, notes, status, order, createdAt
     }
 
+    init(
+        id: UUID = UUID(),
+        applicationId: UUID,
+        title: String,
+        date: Date,
+        time: String? = nil,
+        notes: String? = nil,
+        status: StepStatus,
+        order: Int,
+        createdAt: Date = Date()
+    ) {
+        self.id = id
+        self.applicationId = applicationId
+        self.title = title
+        self.date = date
+        self.time = time
+        self.notes = notes
+        self.status = status
+        self.order = order
+        self.createdAt = createdAt
+    }
+
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(UUID.self, forKey: .id)
@@ -44,10 +66,14 @@ struct TimelineStep: Identifiable, Codable, Hashable {
         createdAt = try container.decode(Date.self, forKey: .createdAt)
     }
 
+    // "id" and "applicationId" are legacy Prisma `text` columns compared case-sensitively
+    // (the RLS policy joins against "Application"."id", itself a `text` column) — UUID's
+    // synthesized encoding is uppercase, which fails that comparison, so both are written
+    // out lowercase explicitly. See JobApplication.userId for the same pattern.
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(id, forKey: .id)
-        try container.encode(applicationId, forKey: .applicationId)
+        try container.encode(id.uuidString.lowercased(), forKey: .id)
+        try container.encode(applicationId.uuidString.lowercased(), forKey: .applicationId)
         try container.encode(title, forKey: .title)
         try container.encode(Self.dateOnlyFormatter.string(from: date), forKey: .date)
         try container.encodeIfPresent(time, forKey: .time)
