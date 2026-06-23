@@ -43,8 +43,8 @@ struct JTStatTile: View {
 
 #Preview {
     HStack {
-        JTStatTile(title: "Total", value: "12", iconName: "folder.fill", tint: JTColors.softBlue)
-        JTStatTile(title: "En cours", value: "4", iconName: "clock.fill", tint: JTColors.mint)
+        JTStatTile(title: "Total", value: "12", iconName: "folder.fill", tint: JTColors.sky.opacity(0.35))
+        JTStatTile(title: "En cours", value: "4", iconName: "clock.fill", tint: JTColors.teal.opacity(0.16))
     }
     .padding()
     .background(JTColors.appBackground)

@@ -98,10 +98,10 @@ struct JTDonutChart: View {
 #Preview {
     JTGlassCard {
         JTDonutChart(segments: [
-            JTDonutSegment(label: "En cours", value: 4, color: JTColors.softBlue),
-            JTDonutSegment(label: "Entretiens", value: 3, color: JTColors.softPeach),
-            JTDonutSegment(label: "Offres", value: 2, color: JTColors.mint),
-            JTDonutSegment(label: "Refusées", value: 3, color: JTColors.lavender)
+            JTDonutSegment(label: "En cours", value: 4, color: JTColors.teal),
+            JTDonutSegment(label: "Entretiens", value: 3, color: JTColors.amber),
+            JTDonutSegment(label: "Offres", value: 2, color: JTColors.success),
+            JTDonutSegment(label: "Refusées", value: 3, color: JTColors.danger)
         ])
     }
     .padding()
