@@ -5,8 +5,6 @@ struct NewApplicationView: View {
     @Environment(\.dismiss) private var dismiss
     var onSaved: ((JobApplication) -> Void)?
 
-    private static let stepTitles = ["Infos", "Détails", "Notes"]
-
     init(application: JobApplication? = nil, onSaved: ((JobApplication) -> Void)? = nil) {
         _viewModel = State(initialValue: NewApplicationViewModel(application: application))
         self.onSaved = onSaved
@@ -16,142 +14,131 @@ struct NewApplicationView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: JTLayout.sectionSpacing) {
+                    VStack(alignment: .leading, spacing: JTSpacing.m) {
                         header
-                        stepIndicator
-                        currentStep
+                        applicationForm
 
                         if let errorMessage = viewModel.errorMessage {
                             errorCard(errorMessage)
                         }
                     }
                     .padding(.horizontal, JTLayout.screenHorizontalPadding)
-                    .padding(.top, JTLayout.screenTopPadding)
-                    .padding(.bottom, JTLayout.contentBottomClearance)
+                    .padding(.top, JTSpacing.m)
+                    .padding(.bottom, JTSpacing.m)
                 }
+                .scrollIndicators(.hidden)
 
                 footerButtons
             }
             .background(JTAppBackground())
             .navigationTitle(viewModel.isEditing ? "Modifier" : "Ajouter")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 15, weight: .semibold))
+                    }
+                    .foregroundStyle(JTColors.primaryNavy)
+                    .accessibilityLabel("Fermer")
+                }
+            }
         }
     }
 
     private var header: some View {
-        JTPageHeader(
-            title: viewModel.isEditing ? "Modifier la candidature" : "Nouvelle candidature",
-            subtitle: "Complète l’essentiel maintenant, le reste peut évoluer après chaque échange."
+        VStack(alignment: .leading, spacing: 4) {
+            Text(viewModel.isEditing ? "Modifier la candidature" : "Nouvelle candidature")
+                .font(JTTypography.sectionTitle)
+                .foregroundStyle(JTColors.textPrimary)
+            Text("Renseigne la fiche complète en une seule fois.")
+                .font(.caption2)
+                .foregroundStyle(JTColors.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(JTSpacing.s)
+        .background(JTColors.primaryNavy.opacity(0.05), in: RoundedRectangle(cornerRadius: JTRadius.md, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: JTRadius.md, style: .continuous)
+                .strokeBorder(JTColors.primaryNavy.opacity(0.14), lineWidth: 1)
         )
     }
 
-    private var stepIndicator: some View {
-        HStack(spacing: JTSpacing.s) {
-            ForEach(Self.stepTitles.indices, id: \.self) { index in
-                VStack(spacing: JTSpacing.s) {
-                    Capsule()
-                        .fill(index <= viewModel.step ? JTColors.primaryGradient : LinearGradient(colors: [JTColors.borderSoft], startPoint: .leading, endPoint: .trailing))
-                        .frame(height: 5)
-                    Text(Self.stepTitles[index])
-                        .font(JTTypography.caption)
-                        .foregroundStyle(index == viewModel.step ? JTColors.textPrimary : JTColors.textSecondary)
-                }
-            }
-        }
-    }
+    private var applicationForm: some View {
+        formGroup {
+            VStack(spacing: JTSpacing.s) {
+                field("Entreprise", text: $viewModel.companyName, iconName: "building.2.fill", prompt: "Nom de l'entreprise")
+                field("Poste", text: $viewModel.jobTitle, iconName: "briefcase.fill", prompt: "Intitulé du poste")
+                field("Lien de l'offre", text: $viewModel.offerURL, iconName: "link", prompt: "https://")
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
 
-    @ViewBuilder
-    private var currentStep: some View {
-        switch viewModel.step {
-        case 0: stepOne
-        case 1: stepTwo
-        default: stepThree
-        }
-    }
-
-    private var stepOne: some View {
-        VStack(alignment: .leading, spacing: JTSpacing.s) {
-            JTSectionHeader(title: "Informations principales")
-            JTGlassCard {
-                VStack(spacing: JTSpacing.m) {
-                    field("Entreprise", text: $viewModel.companyName, iconName: "building.2.fill")
-                    field("Poste", text: $viewModel.jobTitle, iconName: "briefcase.fill")
-                    field("Lien de l'offre", text: $viewModel.offerURL, iconName: "link")
-                        .keyboardType(.URL)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-
-                    menuPicker(title: "Statut", iconName: "tag.fill") {
-                        Picker("Statut", selection: $viewModel.status) {
-                            ForEach(ApplicationStatus.allCases) { status in
-                                Text(status.displayName).tag(status)
-                            }
+                menuPicker(title: "Statut", iconName: "tag.fill") {
+                    Picker("Statut", selection: $viewModel.status) {
+                        ForEach(ApplicationStatus.allCases) { status in
+                            Text(status.displayName).tag(status)
                         }
-                        .pickerStyle(.menu)
                     }
+                    .pickerStyle(.menu)
                 }
-            }
-        }
-    }
 
-    private var stepTwo: some View {
-        VStack(alignment: .leading, spacing: JTSpacing.s) {
-            JTSectionHeader(title: "Détails")
-            JTGlassCard {
-                VStack(spacing: JTSpacing.m) {
-                    field("Localisation", text: $viewModel.location, iconName: "mappin.and.ellipse")
-                    field("Type de contrat", text: $viewModel.contractType, iconName: "doc.text.fill")
-                    field("Salaire", text: $viewModel.salary, iconName: "eurosign.circle.fill")
+                field("Localisation", text: $viewModel.location, iconName: "mappin.and.ellipse", prompt: "Ville, remote...")
+                field("Type de contrat", text: $viewModel.contractType, iconName: "doc.text.fill", prompt: "CDI, alternance...")
+                field("Salaire", text: $viewModel.salary, iconName: "eurosign.circle.fill", prompt: "Fourchette ou montant")
 
-                    VStack(alignment: .leading, spacing: JTSpacing.s) {
-                        Label("Priorité", systemImage: "flag.fill")
-                            .font(JTTypography.caption)
-                            .foregroundStyle(JTColors.textSecondary)
-                        Picker("Priorité", selection: $viewModel.priority) {
-                            ForEach(ApplicationPriority.allCases) { priority in
-                                Text(priority.displayName).tag(priority)
-                            }
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Priorité", systemImage: "flag.fill")
+                        .font(JTTypography.caption.weight(.semibold))
+                        .foregroundStyle(JTColors.textSecondary)
+                    Picker("Priorité", selection: $viewModel.priority) {
+                        ForEach(ApplicationPriority.allCases) { priority in
+                            Text(priority.displayName).tag(priority)
                         }
-                        .pickerStyle(.segmented)
-                    }
+                }
+                .pickerStyle(.segmented)
+                .tint(JTColors.primaryNavy)
+                .font(JTTypography.caption)
+                }
 
-                    Toggle(
-                        "Programmer une relance",
-                        isOn: Binding(
-                            get: { viewModel.nextFollowUpAt != nil },
-                            set: { viewModel.nextFollowUpAt = $0 ? Date() : nil }
-                        )
+                Toggle(
+                    "Programmer une relance",
+                    isOn: Binding(
+                        get: { viewModel.nextFollowUpAt != nil },
+                        set: { viewModel.nextFollowUpAt = $0 ? Date() : nil }
                     )
-                    .tint(JTColors.accentCyanDark)
+                )
+                .tint(JTColors.primaryNavy)
+                .font(.caption.weight(.semibold))
 
-                    if viewModel.nextFollowUpAt != nil {
-                        DatePicker(
-                            "Date de relance",
-                            selection: Binding(
-                                get: { viewModel.nextFollowUpAt ?? Date() },
-                                set: { viewModel.nextFollowUpAt = $0 }
-                            ),
-                            displayedComponents: .date
-                        )
-                    }
+                if viewModel.nextFollowUpAt != nil {
+                    DatePicker(
+                        "Date de relance",
+                        selection: Binding(
+                            get: { viewModel.nextFollowUpAt ?? Date() },
+                            set: { viewModel.nextFollowUpAt = $0 }
+                        ),
+                        displayedComponents: .date
+                    )
+                    .font(.caption)
                 }
-            }
-        }
-    }
 
-    private var stepThree: some View {
-        VStack(alignment: .leading, spacing: JTSpacing.s) {
-            JTSectionHeader(title: "Notes")
-            JTGlassCard {
-                VStack(alignment: .leading, spacing: JTSpacing.s) {
+                VStack(alignment: .leading, spacing: 6) {
                     Label("Notes internes", systemImage: "note.text")
-                        .font(JTTypography.caption)
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(JTColors.textSecondary)
                     TextEditor(text: $viewModel.notes)
-                        .frame(minHeight: 180)
+                        .frame(minHeight: 98)
                         .scrollContentBackground(.hidden)
+                        .scrollIndicators(.hidden)
                         .padding(JTSpacing.s)
-                        .background(Color.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .background(JTColors.primaryNavy.opacity(0.04), in: RoundedRectangle(cornerRadius: JTRadius.md, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: JTRadius.md, style: .continuous)
+                                .strokeBorder(JTColors.borderSoft.opacity(0.8), lineWidth: 1)
+                        )
                 }
             }
         }
@@ -159,83 +146,104 @@ struct NewApplicationView: View {
 
     private var footerButtons: some View {
         HStack(spacing: JTSpacing.m) {
-            if viewModel.step > 0 {
-                Button {
-                    withAnimation(.snappy(duration: 0.2)) { viewModel.step -= 1 }
-                } label: {
-                    Text("Retour")
-                        .font(JTTypography.body.weight(.semibold))
-                        .foregroundStyle(JTColors.accentCyanDark)
-                        .frame(minHeight: 52)
-                }
+            Button("Annuler") {
+                dismiss()
             }
+            .font(JTTypography.body.weight(.semibold))
+            .foregroundStyle(JTColors.primaryNavy)
+            .frame(minHeight: 44)
 
-            Spacer()
-
-            if viewModel.step < 2 {
-                JTPrimaryButton(title: "Suivant") {
-                    withAnimation(.snappy(duration: 0.2)) { viewModel.step += 1 }
-                }
-                .frame(width: 150)
-                .disabled(viewModel.step == 0 && !viewModel.canContinueFromStep1)
-                .opacity(viewModel.step == 0 && !viewModel.canContinueFromStep1 ? 0.55 : 1)
-            } else {
-                JTPrimaryButton(title: viewModel.isSaving ? "Enregistrement…" : "Enregistrer") {
-                    Task {
-                        if let savedApplication = await viewModel.save() {
-                            if viewModel.isEditing {
-                                dismiss()
-                            } else {
-                                viewModel.reset()
-                            }
-                            onSaved?(savedApplication)
-                        }
+            Button {
+                Task {
+                    if let savedApplication = await viewModel.save() {
+                        dismiss()
+                        onSaved?(savedApplication)
                     }
                 }
-                .frame(width: 170)
-                .disabled(viewModel.isSaving)
-                .opacity(viewModel.isSaving ? 0.65 : 1)
+            } label: {
+                Text(viewModel.isSaving ? "Enregistrement..." : "Enregistrer")
+                    .font(JTTypography.body.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: 44)
             }
+            .background(JTColors.primaryNavy, in: RoundedRectangle(cornerRadius: JTRadius.md, style: .continuous))
+            .buttonStyle(.jtPressable)
+            .disabled(viewModel.isSaving || !viewModel.canContinueFromStep1)
+            .opacity(viewModel.isSaving || !viewModel.canContinueFromStep1 ? 0.55 : 1)
         }
         .padding(.horizontal, JTSpacing.m)
-        .padding(.top, JTSpacing.s)
-        .padding(.bottom, JTSpacing.m)
-        .background(.ultraThinMaterial)
+        .padding(.top, 6)
+        .padding(.bottom, JTSpacing.s)
+        .background(JTColors.appBackground)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(JTColors.borderSoft.opacity(0.8))
+                .frame(height: 1)
+        }
     }
 
-    private func field(_ placeholder: String, text: Binding<String>, iconName: String) -> some View {
-        HStack(spacing: JTSpacing.s) {
-            Image(systemName: iconName)
+    private func formGroup<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        content()
+            .padding(JTSpacing.s)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: JTRadius.md, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: JTRadius.md, style: .continuous)
+                    .strokeBorder(JTColors.primaryNavy.opacity(0.12), lineWidth: 1)
+            )
+    }
+
+    private func field(_ title: String, text: Binding<String>, iconName: String, prompt: String) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Label(title, systemImage: iconName)
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(JTColors.textSecondary)
-                .frame(width: 22)
-            TextField(placeholder, text: text)
-                .font(JTTypography.body)
-                .foregroundStyle(JTColors.textPrimary)
+
+            HStack(spacing: JTSpacing.s) {
+                Image(systemName: iconName)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(JTColors.primaryNavy)
+                    .frame(width: 22, height: 22)
+                    .background(JTColors.primaryNavy.opacity(0.08), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+
+                TextField(prompt, text: text)
+                    .font(JTTypography.caption)
+                    .foregroundStyle(JTColors.textPrimary)
+            }
+            .padding(.horizontal, JTSpacing.s)
+            .frame(minHeight: 38)
+            .background(JTColors.primaryNavy.opacity(0.04), in: RoundedRectangle(cornerRadius: JTRadius.sm, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: JTRadius.sm, style: .continuous)
+                    .strokeBorder(JTColors.borderSoft.opacity(0.8), lineWidth: 1)
+            )
         }
-        .padding(.horizontal, JTSpacing.m)
-        .frame(minHeight: 50)
-        .background(Color.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(JTColors.borderSoft.opacity(0.7), lineWidth: 1)
-        )
     }
 
     private func menuPicker<Content: View>(title: String, iconName: String, @ViewBuilder content: () -> Content) -> some View {
-        HStack(spacing: JTSpacing.s) {
-            Image(systemName: iconName)
+        VStack(alignment: .leading, spacing: 5) {
+            Label(title, systemImage: iconName)
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(JTColors.textSecondary)
-                .frame(width: 22)
-            content()
-                .frame(maxWidth: .infinity, alignment: .leading)
+
+            HStack(spacing: JTSpacing.s) {
+                Image(systemName: iconName)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(JTColors.primaryNavy)
+                    .frame(width: 22, height: 22)
+                    .background(JTColors.primaryNavy.opacity(0.08), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+
+                content()
+                    .font(JTTypography.caption)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, JTSpacing.s)
+            .frame(minHeight: 38)
+            .background(JTColors.primaryNavy.opacity(0.04), in: RoundedRectangle(cornerRadius: JTRadius.sm, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: JTRadius.sm, style: .continuous)
+                    .strokeBorder(JTColors.borderSoft.opacity(0.8), lineWidth: 1)
+            )
         }
-        .padding(.horizontal, JTSpacing.m)
-        .frame(minHeight: 50)
-        .background(Color.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(JTColors.borderSoft.opacity(0.7), lineWidth: 1)
-        )
     }
 
     private func errorCard(_ message: String) -> some View {

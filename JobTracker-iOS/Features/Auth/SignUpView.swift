@@ -6,7 +6,7 @@ struct SignUpView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            ScrollView(showsIndicators: false) {
                 VStack(spacing: JTLayout.sectionSpacing) {
                     JTGlassCard {
                         VStack(spacing: JTSpacing.m) {
@@ -73,6 +73,7 @@ struct SignUpView: View {
                 .padding(.top, JTLayout.screenTopPadding)
             }
             .background(JTAppBackground())
+            .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Créer un compte")
             .toolbar {

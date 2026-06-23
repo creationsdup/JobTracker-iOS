@@ -25,6 +25,7 @@ final class ApplicationsViewModel {
     var selectedFilter: ApplicationStatus?
     var sortOption: SortOption = .recent
     var errorMessage: String?
+    private(set) var favoriteIDs: Set<UUID> = []
 
     var filteredApplications: [JobApplication] {
         let filtered = applications
@@ -81,6 +82,25 @@ final class ApplicationsViewModel {
             hasLoaded = true
         } catch {
             state = .error(UserFacingError.message(for: error))
+        }
+    }
+
+    func isFavorite(_ application: JobApplication) -> Bool {
+        favoriteIDs.contains(application.id)
+    }
+
+    func toggleFavorite(_ application: JobApplication) {
+        if favoriteIDs.contains(application.id) {
+            favoriteIDs.remove(application.id)
+        } else {
+            favoriteIDs.insert(application.id)
+        }
+    }
+
+    func applyLocalUpdate(_ application: JobApplication) {
+        guard let index = applications.firstIndex(where: { $0.id == application.id }) else { return }
+        withAnimation(.snappy(duration: 0.22)) {
+            applications[index] = application
         }
     }
 

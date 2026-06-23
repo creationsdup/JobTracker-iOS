@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ProfileView: View {
     @State private var viewModel = ProfileViewModel()
+    @AppStorage(JTPreferenceKey.showApplicationStatusBar) private var showStatusBar = false
 
     var body: some View {
         NavigationStack {
@@ -176,6 +177,13 @@ struct ProfileView: View {
             JTSectionHeader(title: "Paramètres")
             JTGlassCard {
                 VStack(spacing: JTSpacing.m) {
+                    Toggle(isOn: $showStatusBar) {
+                        Label("Barre de statut sur les candidatures", systemImage: "rectangle.lefthalf.inset.filled")
+                            .font(JTTypography.body)
+                            .foregroundStyle(JTColors.textPrimary)
+                    }
+                    .tint(JTColors.accentCyan)
+
                     settingsRow("Notifications", iconName: "bell.fill")
                     settingsRow("Export CSV", iconName: "square.and.arrow.down.fill")
                     settingsRow("Apparence", iconName: "paintpalette.fill")

@@ -2,64 +2,57 @@ import SwiftUI
 
 struct JTApplicationCard: View {
     let application: JobApplication
+    var isFavorite: Bool = false
 
-    @State private var isFavorite = false
+    @AppStorage(JTPreferenceKey.showApplicationStatusBar) private var showStatusBar = false
 
     var body: some View {
         HStack(alignment: .center, spacing: JTSpacing.m) {
-            CompanyLogoView(companyName: application.companyName, size: 52)
+            if showStatusBar {
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    .fill(JTColors.statusBarColor(application.status))
+                    .frame(width: 4)
+            }
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text(application.companyName)
-                    .font(JTTypography.cardTitle)
-                    .foregroundStyle(JTColors.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+            CompanyLogoView(companyName: application.companyName, size: 36)
+
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 4) {
+                    Text(application.companyName)
+                        .font(JTTypography.cardTitle)
+                        .foregroundStyle(JTColors.textPrimary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+
+                    if isFavorite {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(JTColors.warning)
+                    }
+                }
 
                 Text(application.jobTitle)
-                    .font(JTTypography.body)
+                    .font(JTTypography.caption)
                     .foregroundStyle(JTColors.textSecondary)
-                    .lineLimit(1)
+                    .lineLimit(2)
                     .truncationMode(.tail)
+            }
+            .frame(maxWidth: 190, alignment: .leading)
 
+            Spacer(minLength: JTSpacing.s)
+
+            VStack(alignment: .trailing, spacing: 3) {
+                JTStatusBadge(status: application.status)
                 if let dateText {
                     Text(dateText)
                         .font(JTTypography.caption)
                         .foregroundStyle(dateColor)
-                        .padding(.top, 1)
                 }
             }
-
-            Spacer(minLength: JTSpacing.s)
-
-            VStack(spacing: JTSpacing.s) {
-                JTStatusBadge(status: application.status)
-                favoriteButton
-            }
         }
-        .padding(JTSpacing.m)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: JTRadius.xl, style: .continuous))
-        .background(JTColors.glassFill, in: RoundedRectangle(cornerRadius: JTRadius.xl, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: JTRadius.xl, style: .continuous)
-                .strokeBorder(JTColors.glassBorder, lineWidth: 1)
-        )
-        .jtShadow(.card)
+        .padding(.vertical, JTSpacing.s)
+        .padding(.trailing, JTSpacing.xs)
         .transition(.jtCardAppear)
-    }
-
-    private var favoriteButton: some View {
-        Button {
-            isFavorite.toggle()
-        } label: {
-            Image(systemName: isFavorite ? "star.fill" : "star")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(isFavorite ? JTColors.warning : JTColors.textSecondary.opacity(0.5))
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.jtPressable)
-        .accessibilityLabel(isFavorite ? "Retirer des favoris" : "Ajouter aux favoris")
     }
 
     private var dateText: String? {
@@ -91,7 +84,7 @@ struct JTApplicationCard: View {
             return "Il y a \(days) jour\(days > 1 ? "s" : "")"
         }
         let weeks = days / 7
-        return "Il y a \(weeks) semaine\(weeks > 1 ? "s" : "")"
+        return "Il y a \(weeks) sem."
     }
 }
 
@@ -102,7 +95,7 @@ struct JTApplicationCard: View {
                 id: UUID(),
                 userId: UUID(),
                 companyName: "SNCF Voyageurs",
-                jobTitle: "Chargé de gouvernance",
+                jobTitle: "Chargé de gouvernance des projets innovants",
                 status: .interview,
                 priority: .high,
                 location: "Paris",
@@ -110,11 +103,12 @@ struct JTApplicationCard: View {
                 salary: nil,
                 offerURL: nil,
                 appliedAt: Date(),
-                nextFollowUpAt: nil,
+                nextFollowUpAt: Date(),
                 notes: nil,
                 createdAt: Date(),
                 updatedAt: Date()
-            )
+            ),
+            isFavorite: true
         )
         JTApplicationCard(
             application: JobApplication(

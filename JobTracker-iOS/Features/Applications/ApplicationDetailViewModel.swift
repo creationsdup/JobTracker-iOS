@@ -11,6 +11,9 @@ final class ApplicationDetailViewModel {
 
     private(set) var steps: [TimelineStep] = []
     private(set) var state: LoadState = .loading
+    private(set) var isUpdatingStatus = false
+    private(set) var isSavingStep = false
+    var errorMessage: String?
 
     func load(applicationId: UUID) async {
         state = .loading
@@ -20,5 +23,73 @@ final class ApplicationDetailViewModel {
         } catch {
             state = .error(UserFacingError.message(for: error))
         }
+    }
+
+    func updateStatus(_ status: ApplicationStatus, for application: JobApplication) async -> JobApplication? {
+        guard application.status != status else { return application }
+
+        errorMessage = nil
+        isUpdatingStatus = true
+        defer { isUpdatingStatus = false }
+
+        var updatedApplication = application
+        updatedApplication.status = status
+        updatedApplication.updatedAt = Date()
+        if status == .toApply {
+            updatedApplication.appliedAt = nil
+        } else if updatedApplication.appliedAt == nil {
+            updatedApplication.appliedAt = Date()
+        }
+
+        do {
+            return try await ApplicationService.shared.update(updatedApplication)
+        } catch {
+            errorMessage = UserFacingError.message(for: error)
+            return nil
+        }
+    }
+
+    func saveStep(_ step: TimelineStep) async -> Bool {
+        errorMessage = nil
+        isSavingStep = true
+        defer { isSavingStep = false }
+
+        do {
+            let savedStep: TimelineStep
+            if steps.contains(where: { $0.id == step.id }) {
+                savedStep = try await TimelineService.shared.update(step)
+                if let index = steps.firstIndex(where: { $0.id == savedStep.id }) {
+                    steps[index] = savedStep
+                }
+            } else {
+                savedStep = try await TimelineService.shared.create(step)
+                steps.append(savedStep)
+            }
+            steps.sort { lhs, rhs in
+                if lhs.date == rhs.date { return lhs.order < rhs.order }
+                return lhs.date < rhs.date
+            }
+            return true
+        } catch {
+            errorMessage = UserFacingError.message(for: error)
+            return false
+        }
+    }
+
+    func deleteStep(_ step: TimelineStep) async {
+        guard let index = steps.firstIndex(where: { $0.id == step.id }) else { return }
+        let removedStep = steps[index]
+        steps.remove(at: index)
+
+        do {
+            try await TimelineService.shared.delete(id: removedStep.id)
+        } catch {
+            steps.insert(removedStep, at: index)
+            errorMessage = UserFacingError.message(for: error)
+        }
+    }
+
+    func nextStepOrder() -> Int {
+        (steps.map(\.order).max() ?? 0) + 1
     }
 }

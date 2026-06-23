@@ -46,7 +46,7 @@ struct LibraryView: View {
 
     @ViewBuilder
     private var loadedContent: some View {
-        ScrollView {
+        ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: JTLayout.sectionSpacing) {
                 JTPageHeader(title: "Bibliothèque")
 
@@ -75,6 +75,7 @@ struct LibraryView: View {
             .padding(.top, JTLayout.screenTopPadding)
             .padding(.bottom, JTLayout.contentBottomClearance)
         }
+        .scrollIndicators(.hidden)
     }
 
     private var summaryRow: some View {

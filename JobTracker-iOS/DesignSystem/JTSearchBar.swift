@@ -24,13 +24,11 @@ struct JTSearchBar: View {
         }
         .padding(.horizontal, JTSpacing.m)
         .frame(height: 48)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: JTRadius.lg, style: .continuous))
-        .background(JTColors.glassFill, in: RoundedRectangle(cornerRadius: JTRadius.lg, style: .continuous))
+        .background(JTColors.sky.opacity(0.14), in: RoundedRectangle(cornerRadius: JTRadius.lg, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: JTRadius.lg, style: .continuous)
-                .strokeBorder(JTColors.glassBorder, lineWidth: 1)
+                .strokeBorder(JTColors.borderSoft, lineWidth: 1)
         )
-        .jtShadow(.card)
     }
 }
 

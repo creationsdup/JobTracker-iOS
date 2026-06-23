@@ -7,7 +7,7 @@ struct LoginView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            ScrollView(showsIndicators: false) {
                 VStack(spacing: JTLayout.sectionSpacing) {
                     VStack(spacing: JTSpacing.s) {
                         Text("JobTracker")
@@ -67,6 +67,7 @@ struct LoginView: View {
                 .padding(.top, JTLayout.screenTopPadding)
             }
             .background(JTAppBackground())
+            .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
         }
         .sheet(isPresented: $isShowingSignUp) {

@@ -11,32 +11,24 @@ struct ApplicationsListView: View {
         NavigationStack {
             content
                 .background(JTAppBackground())
-                .navigationTitle("Mes candidatures")
-                .navigationBarTitleDisplayMode(.large)
+                .navigationBarTitleDisplayMode(.inline)
                 .onAppear { Task { await viewModel.load() } }
                 .refreshable { await viewModel.load(force: true) }
                 .animation(.snappy(duration: 0.25), value: viewModel.state)
                 .animation(.snappy(duration: 0.2), value: viewModel.selectedFilter)
                 .animation(.snappy(duration: 0.2), value: viewModel.searchText)
                 .navigationDestination(item: $selectedApplication) { application in
-                    ApplicationDetailView(application: application)
-                }
-                .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button {
-                            isShowingNewApplication = true
-                        } label: {
-                            Image(systemName: "plus")
-                        }
-                        .accessibilityLabel("Ajouter une candidature")
+                    ApplicationDetailView(application: application) { updatedApplication in
+                        selectedApplication = updatedApplication
+                        viewModel.applyLocalUpdate(updatedApplication)
                     }
                 }
-                .sheet(isPresented: $isShowingNewApplication) {
+                .fullScreenCover(isPresented: $isShowingNewApplication) {
                     NewApplicationView { _ in
                         Task { await viewModel.load(force: true) }
                     }
                 }
-                .sheet(item: $editingApplication) { application in
+                .fullScreenCover(item: $editingApplication) { application in
                     NewApplicationView(application: application) { _ in
                         Task { await viewModel.load(force: true) }
                     }
@@ -82,12 +74,35 @@ struct ApplicationsListView: View {
 
     private var loadedContent: some View {
         List {
+            HStack(alignment: .top) {
+                JTPageHeader(title: "Mes candidatures")
+
+                Spacer()
+
+                Button {
+                    isShowingNewApplication = true
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(JTColors.textPrimary)
+                        .frame(width: 40, height: 40)
+                        .background(JTColors.sky.opacity(0.14), in: Circle())
+                        .overlay(Circle().strokeBorder(JTColors.borderSoft, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Ajouter une candidature")
+            }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: JTLayout.screenTopPadding, leading: JTSpacing.m, bottom: JTSpacing.m, trailing: JTSpacing.m))
+
             Section {
                 searchRow
             }
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: 0, leading: JTSpacing.m, bottom: JTSpacing.s, trailing: JTSpacing.m))
+            .listRowInsets(EdgeInsets(top: 0, leading: JTSpacing.m, bottom: JTSpacing.xs, trailing: JTSpacing.m))
 
             if let errorMessage = viewModel.errorMessage {
                 Text(errorMessage)
@@ -97,30 +112,32 @@ struct ApplicationsListView: View {
                     .listRowSeparator(.hidden)
             }
 
-            Section {
-                filterChips
-            }
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: 0, leading: JTSpacing.m, bottom: JTSpacing.s, trailing: JTSpacing.m))
+            Text(listHeaderTitle)
+                .font(JTTypography.caption.weight(.semibold))
+                .foregroundStyle(JTColors.textSecondary)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 0, leading: JTSpacing.m, bottom: JTSpacing.xs, trailing: JTSpacing.m))
 
-            Section {
-                if viewModel.filteredApplications.isEmpty {
-                    JTEmptyState(
-                        iconName: "tray",
-                        title: "Aucune candidature",
-                        message: "Ajoutez une candidature ou modifiez vos filtres."
-                    )
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, JTSpacing.xl)
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                } else {
-                    ForEach(viewModel.filteredApplications) { application in
+            if viewModel.filteredApplications.isEmpty {
+                JTEmptyState(
+                    iconName: "tray",
+                    title: "Aucune candidature",
+                    message: "Ajoutez une candidature ou modifiez vos filtres."
+                )
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, JTSpacing.xl)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            } else {
+                ForEach(viewModel.filteredApplications) { application in
                         Button {
                             selectedApplication = application
                         } label: {
-                            JTApplicationCard(application: application)
+                            JTApplicationCard(
+                                application: application,
+                                isFavorite: viewModel.isFavorite(application)
+                            )
                         }
                         .buttonStyle(.plain)
                         .listRowBackground(Color.clear)
@@ -164,25 +181,69 @@ struct ApplicationsListView: View {
                                 Label("Modifier", systemImage: "pencil")
                             }
                             .tint(JTColors.accentCyan)
+
+                            Button {
+                                viewModel.toggleFavorite(application)
+                            } label: {
+                                if viewModel.isFavorite(application) {
+                                    Label("Retirer des favoris", systemImage: "star.slash")
+                                } else {
+                                    Label("Marquer favori", systemImage: "star")
+                                }
+                            }
+                            .tint(JTColors.warning)
                         }
                     }
                 }
-            } header: {
-                Text(listHeaderTitle)
-            }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .scrollIndicators(.hidden)
+        .contentMargins(.top, 0, for: .scrollContent)
         .safeAreaInset(edge: .bottom) {
-            Color.clear.frame(height: JTLayout.contentBottomClearance)
+            Color.clear.frame(height: JTSpacing.l)
         }
     }
 
     private var searchRow: some View {
         HStack(spacing: JTSpacing.s) {
             JTSearchBar(text: $viewModel.searchText, prompt: "Rechercher une entreprise, un poste")
+            filterMenu
             sortMenu
         }
+    }
+
+    private var filterMenu: some View {
+        Menu {
+            Button {
+                viewModel.selectedFilter = nil
+            } label: {
+                if viewModel.selectedFilter == nil {
+                    Label("Tout", systemImage: "checkmark")
+                } else {
+                    Text("Tout")
+                }
+            }
+            ForEach(ApplicationStatus.allCases) { status in
+                Button {
+                    viewModel.selectedFilter = status
+                } label: {
+                    if viewModel.selectedFilter == status {
+                        Label(status.displayName, systemImage: "checkmark")
+                    } else {
+                        Text(status.displayName)
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: viewModel.selectedFilter == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(JTColors.textPrimary)
+                .frame(width: 48, height: 48)
+                .background(JTColors.sky.opacity(0.14), in: Circle())
+                .overlay(Circle().strokeBorder(JTColors.borderSoft, lineWidth: 1))
+        }
+        .accessibilityLabel("Filtrer les candidatures")
     }
 
     private var sortMenu: some View {
@@ -203,9 +264,8 @@ struct ApplicationsListView: View {
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(JTColors.textPrimary)
                 .frame(width: 48, height: 48)
-                .background(.ultraThinMaterial, in: Circle())
-                .background(JTColors.glassFill, in: Circle())
-                .overlay(Circle().strokeBorder(JTColors.glassBorder, lineWidth: 1))
+                .background(JTColors.sky.opacity(0.14), in: Circle())
+                .overlay(Circle().strokeBorder(JTColors.borderSoft, lineWidth: 1))
         }
         .accessibilityLabel("Trier les candidatures")
     }
@@ -217,21 +277,6 @@ struct ApplicationsListView: View {
         return "\(viewModel.totalCount) candidature\(viewModel.totalCount > 1 ? "s" : "")"
     }
 
-    private var filterChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: JTSpacing.s) {
-                JTFilterChip(title: "Tout", isSelected: viewModel.selectedFilter == nil) {
-                    viewModel.selectedFilter = nil
-                }
-                ForEach(ApplicationStatus.allCases) { status in
-                    JTFilterChip(title: status.displayName, isSelected: viewModel.selectedFilter == status) {
-                        viewModel.selectedFilter = status
-                    }
-                }
-            }
-            .padding(.vertical, 2)
-        }
-    }
 }
 
 #Preview {

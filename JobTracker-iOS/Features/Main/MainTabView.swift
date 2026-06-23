@@ -11,15 +11,15 @@ struct MainTabView: View {
                 }
                 .tag(0)
 
-            ApplicationsListView()
+            GoalsView()
                 .tabItem {
-                    Label("Candidatures", systemImage: "briefcase")
+                    Label("Objectifs", systemImage: "target")
                 }
                 .tag(1)
 
-            NewApplicationView(onSaved: { _ in selectedTab = 1 })
+            ApplicationsListView()
                 .tabItem {
-                    Label("Ajouter", systemImage: "plus.circle")
+                    Label("Candidature", systemImage: "briefcase")
                 }
                 .tag(2)
 
@@ -35,6 +35,8 @@ struct MainTabView: View {
                 }
                 .tag(4)
         }
+        .toolbarBackground(JTColors.appBackground, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
     }
 }
 
