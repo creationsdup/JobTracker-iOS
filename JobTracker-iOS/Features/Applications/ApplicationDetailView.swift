@@ -85,11 +85,7 @@ struct ApplicationDetailView: View {
     }
 
     private var priorityTint: Color {
-        switch application.priority {
-        case .low: JTColors.softBlue
-        case .medium: JTColors.lavender
-        case .high: JTColors.softPeach
-        }
+        JTColors.priorityTint(application.priority)
     }
 
     private var infoCard: some View {
@@ -143,7 +139,7 @@ struct ApplicationDetailView: View {
                 } label: {
                     Image(systemName: "pencil")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(JTColors.textPrimary)
+                        .foregroundStyle(Color.white)
                         .frame(width: 44, height: 44)
                         .background(JTColors.primaryGradient, in: Circle())
                 }
@@ -219,7 +215,7 @@ struct ApplicationDetailView: View {
         switch status {
         case .completed: JTColors.success
         case .inProgress: JTColors.accentCyanDark
-        case .upcoming: JTColors.peach
+        case .upcoming: JTColors.warning
         case .cancelled: JTColors.danger
         }
     }
