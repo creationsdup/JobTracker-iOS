@@ -76,13 +76,15 @@ struct NewApplicationView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
 
-                menuPicker(title: "Statut", iconName: "tag.fill") {
-                    Picker("Statut", selection: $viewModel.status) {
-                        ForEach(ApplicationStatus.allCases) { status in
-                            Text(status.displayName).tag(status)
+                if !viewModel.isEditing {
+                    menuPicker(title: "Statut", iconName: "tag.fill") {
+                        Picker("Statut", selection: $viewModel.status) {
+                            ForEach(ApplicationStatus.allCases) { status in
+                                Text(status.displayName).tag(status)
+                            }
                         }
+                        .pickerStyle(.menu)
                     }
-                    .pickerStyle(.menu)
                 }
 
                 field("Localisation", text: $viewModel.location, iconName: "mappin.and.ellipse", prompt: "Ville, remote...")

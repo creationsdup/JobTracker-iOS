@@ -32,10 +32,13 @@ final class ApplicationService {
             .value
     }
 
+    // "id" is the same case-sensitive legacy text column as "userId" (see fetchAll) — the
+    // filter value must be lowercased or it silently matches zero rows on existing
+    // (web-created) applications, since UUID.uuidString is uppercase.
     func update(_ application: JobApplication) async throws -> JobApplication {
         try await table
             .update(application)
-            .eq("id", value: application.id)
+            .eq("id", value: application.id.uuidString.lowercased())
             .select()
             .single()
             .execute()
@@ -45,7 +48,7 @@ final class ApplicationService {
     func delete(id: UUID) async throws {
         try await table
             .delete()
-            .eq("id", value: id)
+            .eq("id", value: id.uuidString.lowercased())
             .execute()
     }
 }

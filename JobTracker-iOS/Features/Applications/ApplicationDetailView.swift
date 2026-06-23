@@ -283,7 +283,12 @@ struct ApplicationDetailView: View {
         }
 
         Task {
-            _ = await viewModel.saveStep(draft.step)
+            guard await viewModel.saveStep(draft.step) else { return }
+            guard let newStatus = shortcut.applicationStatus, application.status != newStatus else { return }
+            if let updated = await viewModel.updateStatus(newStatus, for: application) {
+                application = updated
+                onApplicationChanged?(updated)
+            }
         }
     }
 
@@ -529,6 +534,18 @@ private enum TimelineShortcut: CaseIterable, Identifiable {
             .inProgress
         case .rejection:
             .cancelled
+        }
+    }
+
+    /// The application-level status this shortcut should advance to, if any.
+    /// `.acknowledgement` and `.custom` don't map to a distinct `ApplicationStatus`, so they leave it unchanged.
+    var applicationStatus: ApplicationStatus? {
+        switch self {
+        case .applicationSent: .applied
+        case .hrInterview, .managerInterview, .test: .interview
+        case .offer: .offer
+        case .rejection: .rejected
+        case .acknowledgement, .custom: nil
         }
     }
 }

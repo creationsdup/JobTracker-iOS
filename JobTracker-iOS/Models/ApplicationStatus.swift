@@ -20,9 +20,12 @@ enum ApplicationStatus: CaseIterable, Identifiable, Hashable {
     }
 
     /// The exact value accepted by the Postgres "ApplicationStatus" enum.
+    /// The enum only has 5 labels (SAVED/APPLIED/INTERVIEW/OFFER/REJECTED) — "WISHLIST"
+    /// is the web app's UI-facing label for .toApply, normalized to "SAVED" before it writes
+    /// to this column (see the web repo's lib/applicationStatus.ts).
     var dbValue: String {
         switch self {
-        case .toApply: "WISHLIST"
+        case .toApply: "SAVED"
         case .applied: "APPLIED"
         case .interview: "INTERVIEW"
         case .offer: "OFFER"

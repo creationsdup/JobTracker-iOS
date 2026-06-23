@@ -44,6 +44,7 @@ final class ApplicationDetailViewModel {
         do {
             return try await ApplicationService.shared.update(updatedApplication)
         } catch {
+            print("⚠️ updateStatus failed:", error)
             errorMessage = UserFacingError.message(for: error)
             return nil
         }

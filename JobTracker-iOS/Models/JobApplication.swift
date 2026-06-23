@@ -35,12 +35,13 @@ struct JobApplication: Identifiable, Codable, Hashable {
         case updatedAt
     }
 
-    // "userId" is a legacy Prisma `text` column compared case-sensitively against
-    // auth.uid()::text by RLS — UUID's synthesized encoding is uppercase, which would
-    // make inserts/updates fail the RLS check, so it's written out lowercase explicitly.
+    // "id" and "userId" are legacy Prisma `text` columns compared case-sensitively (RLS
+    // checks "userId" = auth.uid()::text; ApplicationService.update/delete filter on "id") —
+    // UUID's synthesized encoding is uppercase, which fails those comparisons against rows
+    // written lowercase by the web app, so both are written out lowercase explicitly.
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(id, forKey: .id)
+        try container.encode(id.uuidString.lowercased(), forKey: .id)
         try container.encode(userId.uuidString.lowercased(), forKey: .userId)
         try container.encode(companyName, forKey: .companyName)
         try container.encode(jobTitle, forKey: .jobTitle)
