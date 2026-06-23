@@ -86,16 +86,16 @@ struct DashboardView: View {
     }
 
     private var overviewCard: some View {
-        JTFlatCard {
-            VStack(alignment: .leading, spacing: JTSpacing.m) {
-                HStack {
-                    Text("Vue d'ensemble")
-                        .font(JTTypography.cardTitle)
-                        .foregroundStyle(JTColors.textPrimary)
-                    Spacer()
-                    KPIDisplayModeToggle(mode: $kpiDisplayMode)
-                }
+        VStack(alignment: .leading, spacing: JTSpacing.s) {
+            HStack {
+                Text("Vue d'ensemble")
+                    .font(JTTypography.sectionTitle)
+                    .foregroundStyle(JTColors.textPrimary)
+                Spacer()
+                KPIDisplayModeToggle(mode: $kpiDisplayMode)
+            }
 
+            JTFlatCard {
                 switch kpiDisplayMode {
                 case .cases:
                     kpiGrid
@@ -125,32 +125,33 @@ struct DashboardView: View {
     // MARK: Objectif de la semaine
 
     private var weeklyGoalCard: some View {
-        JTFlatCard {
-            VStack(alignment: .leading, spacing: JTSpacing.m) {
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Objectif de la semaine")
-                            .font(JTTypography.cardTitle)
-                            .foregroundStyle(JTColors.textPrimary)
-                        Text("\(viewModel.weeklyApplicationsCount) / \(viewModel.weeklyGoalTarget) candidatures envoyées")
-                            .font(JTTypography.caption)
-                            .foregroundStyle(JTColors.textSecondary)
-                    }
-                    Spacer()
-                    Text("\(Int((viewModel.weeklyGoalProgress * 100).rounded()))%")
-                        .font(JTTypography.cardTitle)
-                        .foregroundStyle(JTColors.accentCyanDark)
-                }
+        VStack(alignment: .leading, spacing: JTSpacing.s) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Objectif de la semaine")
+                    .font(JTTypography.sectionTitle)
+                    .foregroundStyle(JTColors.textPrimary)
+                Spacer()
+                Text("\(Int((viewModel.weeklyGoalProgress * 100).rounded()))%")
+                    .font(JTTypography.cardTitle)
+                    .foregroundStyle(JTColors.accentCyanDark)
+            }
 
-                GeometryReader { proxy in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(JTColors.sky.opacity(0.35))
-                        Capsule()
-                            .fill(JTColors.primaryGradient)
-                            .frame(width: proxy.size.width * viewModel.weeklyGoalProgress)
+            JTFlatCard {
+                VStack(alignment: .leading, spacing: JTSpacing.m) {
+                    Text("\(viewModel.weeklyApplicationsCount) / \(viewModel.weeklyGoalTarget) candidatures envoyées")
+                        .font(JTTypography.caption)
+                        .foregroundStyle(JTColors.textSecondary)
+
+                    GeometryReader { proxy in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(JTColors.sky.opacity(0.35))
+                            Capsule()
+                                .fill(JTColors.primaryGradient)
+                                .frame(width: proxy.size.width * viewModel.weeklyGoalProgress)
+                        }
                     }
+                    .frame(height: 12)
                 }
-                .frame(height: 12)
             }
         }
     }
