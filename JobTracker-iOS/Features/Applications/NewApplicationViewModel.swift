@@ -20,6 +20,23 @@ final class NewApplicationViewModel {
 
     var notes = ""
 
+    enum FormMode: Equatable {
+        case ai
+        case manual
+    }
+
+    enum AIImportState {
+        case idle
+        case loading
+        case result(JobOfferAnalysis)
+        case error(String)
+    }
+
+    var formMode: FormMode
+    var aiURLInput = ""
+    var aiState: AIImportState = .idle
+    var hasFilledForm = false
+
     var isSaving = false
     var errorMessage: String?
 
@@ -29,6 +46,7 @@ final class NewApplicationViewModel {
 
     init(application: JobApplication? = nil) {
         existingApplication = application
+        formMode = application == nil ? .ai : .manual
         guard let application else { return }
 
         companyName = application.companyName
@@ -110,5 +128,33 @@ final class NewApplicationViewModel {
     private func cleanOptional(_ value: String) -> String? {
         let cleaned = value.trimmingCharacters(in: .whitespacesAndNewlines)
         return cleaned.isEmpty ? nil : cleaned
+    }
+
+    func startAIImport() async {
+        let trimmed = aiURLInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+
+        aiState = .loading
+        do {
+            let result = try await JobOfferImportService.shared.analyze(url: trimmed)
+            aiState = .result(result)
+        } catch {
+            aiState = .error("Impossible d'analyser cette page. Vérifie le lien ou remplis le formulaire manuellement.")
+        }
+    }
+
+    func applyAIResult(_ result: JobOfferAnalysis) {
+        companyName = result.company
+        jobTitle = result.position
+        location = result.location ?? ""
+        contractType = result.contractType ?? ""
+        notes = result.notes ?? ""
+        offerURL = aiURLInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        hasFilledForm = true
+    }
+
+    func resetAIToIdle() {
+        aiState = .idle
+        hasFilledForm = false
     }
 }
