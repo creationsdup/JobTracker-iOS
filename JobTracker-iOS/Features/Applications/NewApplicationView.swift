@@ -50,7 +50,7 @@ struct NewApplicationView: View {
                         dismiss()
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.callout.weight(.semibold))
                     }
                     .foregroundStyle(JTColors.primaryNavy)
                     .accessibilityLabel("Fermer")

@@ -29,21 +29,26 @@ enum JTColors {
     )
 
     // MARK: App background
-    static let appBackground = Color.white
+    /// Light: clean white. Dark: a deep blue-black that stays in the navy brand family.
+    static let appBackground = Color(light: .white, dark: Color(hex: 0x0F1419))
 
     // MARK: Neutrals
     static let primaryNavy = navy
     static let deepNavy = Color(hex: 0x011C2A)
-    static let textPrimary = navy
-    /// Darkened from an earlier #8A93A5 (~3:1 on white, fails WCAG AA) to meet the
-    /// 4.5:1 minimum for normal-size text since this is used for body copy, not just captions.
-    static let textSecondary = Color(hex: 0x4F5A72)
-    static let borderSoft = Color(hex: 0xE2E8F0)
+    /// Main text: navy on light, near-white on dark.
+    static let textPrimary = Color(light: navy, dark: Color(hex: 0xE8EEF4))
+    /// Secondary text. Light value darkened from an earlier #8A93A5 (~3:1 on white, fails
+    /// WCAG AA) to meet the 4.5:1 minimum since this is used for body copy, not just captions;
+    /// dark value chosen to clear AA on the dark surface.
+    static let textSecondary = Color(light: Color(hex: 0x4F5A72), dark: Color(hex: 0x9FACC2))
+    static let borderSoft = Color(light: Color(hex: 0xE2E8F0), dark: Color(hex: 0x2A3445))
 
     // MARK: Surfaces
-    static let cardBackground = Color(hex: 0xFFFFFF)
-    static let glassFill = Color.white.opacity(0.78)
-    static let glassBorder = Color.white.opacity(0.9)
+    static let cardBackground = Color(light: .white, dark: Color(hex: 0x1A2230))
+    /// Sits on top of `.ultraThinMaterial` (which is itself adaptive). On dark we use a
+    /// translucent dark tint so the material reads dark instead of being forced light.
+    static let glassFill = Color(light: Color.white.opacity(0.78), dark: Color(hex: 0x1A2230).opacity(0.55))
+    static let glassBorder = Color(light: Color.white.opacity(0.9), dark: Color.white.opacity(0.12))
     static let chipBackground = sky.opacity(0.35)
 
     // MARK: Status
@@ -148,24 +153,34 @@ enum JTLayout {
 /// The app's typographic scale, from largest to smallest. Page-level titles use a
 /// softer semibold weight (rather than heavy/black) and a more modest size than the
 /// system large title, so headers stay calm and consistent across every screen.
+/// All styles are built on relative text styles (e.g. `.title`, `.callout`) rather than
+/// fixed point sizes, so every label scales with the user's Dynamic Type setting.
 enum JTTypography {
     /// The "JobTracker" wordmark — used once, on the login/sign-up screens. The only
     /// style allowed to be heavier than `pageTitle`.
-    static let brand = Font.system(size: 30, weight: .bold, design: .rounded)
+    static let brand = Font.system(.largeTitle, design: .rounded).weight(.bold)
     /// A screen's main header (e.g. "Bonjour Maël", "Mes candidatures", "Bibliothèque").
-    static let pageTitle = Font.system(size: 26, weight: .semibold, design: .rounded)
+    static let pageTitle = Font.system(.title, design: .rounded).weight(.semibold)
     /// The secondary line directly under a page title.
     static let subtitle = Font.subheadline
     /// Group headers within a screen ("Statistiques", "Informations"...) and a detail
     /// screen's hero title (e.g. a company name).
-    static let sectionTitle = Font.system(size: 19, weight: .semibold, design: .rounded)
+    static let sectionTitle = Font.system(.title3, design: .rounded).weight(.semibold)
     /// Titles inside cards and list rows.
     static let cardTitle = Font.headline.weight(.semibold)
     /// A prominent number standing in for a label (KPI values, summary metrics).
-    static let statValue = Font.system(size: 24, weight: .semibold, design: .rounded)
+    static let statValue = Font.system(.title2, design: .rounded).weight(.semibold)
+    /// A smaller prominent number, for compact stat tiles.
+    static let statValueCompact = Font.system(.title3, design: .rounded).weight(.bold)
+    /// The large number at the center of a donut chart.
+    static let donutValue = Font.system(.title, design: .rounded).weight(.bold)
     /// Default body copy.
     static let body = Font.body
     static let caption = Font.caption
-    /// Small uppercase labels ("PROCHAINE ACTION"...).
+    /// Small uppercase labels ("PROCHAINE ACTION"...) and tab-bar item labels.
     static let eyebrow = Font.caption2.weight(.semibold)
+    /// A glyph/icon rendered inline with text emphasis (toolbar and inline action icons).
+    static let icon = Font.body.weight(.semibold)
+    /// A larger standalone icon (empty-state and tab-bar action glyphs).
+    static let iconLarge = Font.title3.weight(.semibold)
 }

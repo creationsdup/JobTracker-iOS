@@ -11,7 +11,7 @@ struct JTFlatStatTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: JTSpacing.xs) {
             Text(value)
-                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .font(JTTypography.statValueCompact)
                 .foregroundStyle(JTColors.textPrimary)
             Text(title)
                 .font(JTTypography.caption)

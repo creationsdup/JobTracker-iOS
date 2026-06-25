@@ -313,7 +313,7 @@ struct ApplicationDetailView: View {
                     Circle()
                         .strokeBorder(timelineColor(for: step.status), lineWidth: 2)
                     Image(systemName: timelineIcon(for: step.status))
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.caption2.weight(.bold))
                         .foregroundStyle(timelineColor(for: step.status))
                 }
                 .frame(width: 24, height: 24)
@@ -347,7 +347,7 @@ struct ApplicationDetailView: View {
                     timelineDraft = TimelineStepDraft(step: step)
                 } label: {
                     Image(systemName: "pencil")
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(JTColors.textSecondary)
                         .frame(width: 30, height: 30)
                 }
@@ -358,7 +358,7 @@ struct ApplicationDetailView: View {
                     Task { await viewModel.deleteStep(step) }
                 } label: {
                     Image(systemName: "trash")
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(JTColors.danger)
                         .frame(width: 30, height: 30)
                 }
@@ -569,7 +569,7 @@ private struct TimelineShortcutPickerView: View {
                         } label: {
                             VStack(alignment: .leading, spacing: JTSpacing.s) {
                                 Text(shortcut.emoji)
-                                    .font(.system(size: 26))
+                                    .font(.title)
 
                                 Spacer(minLength: 0)
 

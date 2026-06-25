@@ -17,13 +17,13 @@ struct JTStatTile: View {
             ZStack {
                 Circle().fill(isEmpty ? JTColors.borderSoft : tint)
                 Image(systemName: iconName)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(isEmpty ? JTColors.textSecondary.opacity(0.7) : JTColors.textPrimary)
             }
             .frame(width: 36, height: 36)
 
             Text(value)
-                .font(.system(size: 24, weight: .semibold, design: .rounded))
+                .font(JTTypography.statValue)
                 .foregroundStyle(isEmpty ? JTColors.textSecondary.opacity(0.7) : JTColors.textPrimary)
             Text(title)
                 .font(JTTypography.caption)

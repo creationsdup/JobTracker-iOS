@@ -42,9 +42,9 @@ struct JTBottomTabBar: View {
     private func regularItem(_ item: Item) -> some View {
         VStack(spacing: 4) {
             Image(systemName: item.iconName)
-                .font(.system(size: 18, weight: .semibold))
+                .font(.body.weight(.semibold))
             Text(item.title)
-                .font(.system(size: 10, weight: .semibold))
+                .font(JTTypography.eyebrow)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
@@ -55,14 +55,14 @@ struct JTBottomTabBar: View {
     private func addItem(_ item: Item) -> some View {
         VStack(spacing: 3) {
             Image(systemName: item.iconName)
-                .font(.system(size: 22, weight: .bold))
+                .font(.title2.weight(.bold))
                 .foregroundStyle(JTColors.textPrimary)
                 .frame(width: 50, height: 50)
                 .background(JTColors.primaryGradient, in: Circle())
                 .jtShadow(.floating)
 
             Text(item.title)
-                .font(.system(size: 10, weight: .semibold))
+                .font(JTTypography.eyebrow)
                 .foregroundStyle(selection == item.id ? JTColors.accentCyanDark : JTColors.textSecondary)
         }
         .frame(maxWidth: .infinity, minHeight: 62)

@@ -7,7 +7,7 @@ struct JTGlassButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: iconName)
-                .font(.system(size: 18, weight: .semibold))
+                .font(JTTypography.iconLarge)
                 .foregroundStyle(JTColors.primaryNavy)
                 .frame(width: 48, height: 48)
                 .background(.ultraThinMaterial, in: Circle())

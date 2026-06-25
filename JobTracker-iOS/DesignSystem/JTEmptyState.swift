@@ -12,7 +12,7 @@ struct JTEmptyState: View {
             ZStack {
                 Circle().fill(JTColors.sky.opacity(0.35))
                 Image(systemName: iconName)
-                    .font(.system(size: 30, weight: .semibold))
+                    .font(.largeTitle.weight(.semibold))
                     .foregroundStyle(JTColors.accentCyanDark)
             }
             .frame(width: 72, height: 72)

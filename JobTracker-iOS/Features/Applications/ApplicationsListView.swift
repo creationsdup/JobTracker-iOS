@@ -83,9 +83,9 @@ struct ApplicationsListView: View {
                     isShowingNewApplication = true
                 } label: {
                     Image(systemName: "plus")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.callout.weight(.semibold))
                         .foregroundStyle(JTColors.textPrimary)
-                        .frame(width: 40, height: 40)
+                        .frame(width: 44, height: 44)
                         .background(JTColors.sky.opacity(0.14), in: Circle())
                         .overlay(Circle().strokeBorder(JTColors.borderSoft, lineWidth: 1))
                 }
@@ -237,7 +237,7 @@ struct ApplicationsListView: View {
             }
         } label: {
             Image(systemName: viewModel.selectedFilter == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.callout.weight(.semibold))
                 .foregroundStyle(JTColors.textPrimary)
                 .frame(width: 48, height: 48)
                 .background(JTColors.sky.opacity(0.14), in: Circle())
@@ -261,7 +261,7 @@ struct ApplicationsListView: View {
             }
         } label: {
             Image(systemName: "slider.horizontal.3")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.callout.weight(.semibold))
                 .foregroundStyle(JTColors.textPrimary)
                 .frame(width: 48, height: 48)
                 .background(JTColors.sky.opacity(0.14), in: Circle())

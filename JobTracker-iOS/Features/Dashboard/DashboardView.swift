@@ -166,7 +166,7 @@ struct DashboardView: View {
                     .foregroundStyle(JTColors.textPrimary)
                 if !viewModel.actions.isEmpty {
                     Text("\(viewModel.actions.count)")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.caption2.weight(.bold))
                         .foregroundStyle(.white)
                         .frame(width: 20, height: 20)
                         .background(JTColors.primaryNavy, in: Circle())
@@ -213,7 +213,7 @@ struct DashboardView: View {
                 RoundedRectangle(cornerRadius: JTRadius.sm, style: .continuous)
                     .fill(action.tint)
                 Image(systemName: action.iconName)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(.white)
             }
             .frame(width: 42, height: 42)
@@ -252,7 +252,7 @@ private struct KPIDisplayModeToggle: View {
             withAnimation(.snappy(duration: 0.2)) { mode = value }
         } label: {
             Text(label)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(mode == value ? .white : JTColors.textSecondary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 5)

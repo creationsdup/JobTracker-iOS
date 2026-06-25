@@ -76,7 +76,7 @@ struct JTDonutChart: View {
             VStack(spacing: 2) {
                 if total > 0 {
                     Text("\(total)")
-                        .font(.system(size: 26, weight: .bold, design: .rounded))
+                        .font(JTTypography.donutValue)
                         .foregroundStyle(JTColors.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
@@ -87,7 +87,7 @@ struct JTDonutChart: View {
                         .minimumScaleFactor(0.7)
                 } else {
                     Image(systemName: "tray")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.title3.weight(.semibold))
                         .foregroundStyle(JTColors.textSecondary.opacity(0.5))
                 }
             }

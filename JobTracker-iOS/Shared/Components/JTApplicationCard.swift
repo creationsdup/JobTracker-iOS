@@ -26,7 +26,7 @@ struct JTApplicationCard: View {
 
                     if isFavorite {
                         Image(systemName: "star.fill")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.caption2.weight(.semibold))
                             .foregroundStyle(JTColors.warning)
                     }
                 }

@@ -12,7 +12,7 @@ struct JTStatCard: View {
             ZStack {
                 Circle().fill(Color.white.opacity(0.15))
                 Image(systemName: iconName)
-                    .font(.system(size: isCompact ? 12 : 14))
+                    .font(isCompact ? .caption : .subheadline)
                     .foregroundStyle(Color.white)
             }
             .frame(width: isCompact ? 24 : 32, height: isCompact ? 24 : 32)
