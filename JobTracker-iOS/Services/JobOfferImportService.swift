@@ -20,6 +20,7 @@ final class JobOfferImportService {
         let userContent: String
         let maxTokens: Int
         let json: Bool
+        let url: String
     }
 
     /// Ported verbatim from the web app's JobOfferImporter.tsx (lines 25-39) so both
@@ -50,7 +51,8 @@ final class JobOfferImportService {
                     systemPrompt: Self.systemPrompt,
                     userContent: url,
                     maxTokens: 1400,
-                    json: true
+                    json: true,
+                    url: url
                 )
             )
         )
