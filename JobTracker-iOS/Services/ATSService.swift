@@ -2,6 +2,7 @@ import Foundation
 import PDFKit
 import Supabase
 
+@MainActor
 final class ATSService {
     static let shared = ATSService()
 

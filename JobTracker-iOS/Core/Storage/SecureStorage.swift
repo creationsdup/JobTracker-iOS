@@ -1,10 +1,13 @@
 import Foundation
 import Security
+import os.log
 
 /// Generic Keychain-backed key/value storage for app secrets outside of the Supabase auth session
 /// (which the SDK already persists securely on its own).
 final class SecureStorage {
     static let shared = SecureStorage()
+
+    private let logger = Logger(subsystem: "com.maeldupin.jobtracker", category: "keychain")
 
     private init() {}
 
@@ -14,11 +17,17 @@ final class SecureStorage {
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccount as String: key,
         ]
-        SecItemDelete(query as CFDictionary)
+        let deleteStatus = SecItemDelete(query as CFDictionary)
+        if deleteStatus != errSecSuccess, deleteStatus != errSecItemNotFound {
+            logger.error("Keychain delete-before-save failed (status: \(deleteStatus))")
+        }
 
         var attributes = query
         attributes[kSecValueData as String] = data
-        SecItemAdd(attributes as CFDictionary, nil)
+        let addStatus = SecItemAdd(attributes as CFDictionary, nil)
+        if addStatus != errSecSuccess {
+            logger.error("Keychain save failed (status: \(addStatus))")
+        }
     }
 
     func read(for key: String) -> String? {
@@ -43,6 +52,9 @@ final class SecureStorage {
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccount as String: key,
         ]
-        SecItemDelete(query as CFDictionary)
+        let status = SecItemDelete(query as CFDictionary)
+        if status != errSecSuccess, status != errSecItemNotFound {
+            logger.error("Keychain delete failed (status: \(status))")
+        }
     }
 }

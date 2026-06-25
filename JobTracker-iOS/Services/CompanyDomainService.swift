@@ -3,6 +3,7 @@ import Supabase
 
 /// Shared (not per-user) catalogue of company name -> website domain, used to derive
 /// favicon-based logos for application cards. Mirrors the web app's company_domains table.
+@MainActor
 final class CompanyDomainService {
     static let shared = CompanyDomainService()
 

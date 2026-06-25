@@ -1,6 +1,7 @@
 import Foundation
 import Supabase
 
+@MainActor
 final class ProfileService {
     static let shared = ProfileService()
 

@@ -1,8 +1,11 @@
 import Foundation
+import os.log
 
 @Observable
 @MainActor
 final class ApplicationDetailViewModel {
+    private let logger = Logger(subsystem: "com.maeldupin.jobtracker", category: "application-detail")
+
     enum LoadState: Equatable {
         case loading
         case loaded
@@ -44,7 +47,7 @@ final class ApplicationDetailViewModel {
         do {
             return try await ApplicationService.shared.update(updatedApplication)
         } catch {
-            print("⚠️ updateStatus failed:", error)
+            logger.error("updateStatus failed: \(error.localizedDescription, privacy: .public)")
             errorMessage = UserFacingError.message(for: error)
             return nil
         }

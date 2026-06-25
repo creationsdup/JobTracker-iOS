@@ -10,6 +10,7 @@ struct JobOfferAnalysis: Decodable {
     let companyWebsite: String?
 }
 
+@MainActor
 final class JobOfferImportService {
     static let shared = JobOfferImportService()
 
