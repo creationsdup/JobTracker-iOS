@@ -14,13 +14,15 @@ final class TimelineService {
     // "applicationId"/"id" are legacy Prisma `text` columns compared case-sensitively —
     // see TimelineStep's encode(to:) for the same gotcha on the write side.
     func fetchSteps(applicationId: UUID) async throws -> [TimelineStep] {
-        try await table
-            .select()
-            .eq("applicationId", value: applicationId.uuidString.lowercased())
-            .order("date", ascending: true)
-            .order("order", ascending: true)
-            .execute()
-            .value
+        try await RetryPolicy.withNetworkRetry {
+            try await table
+                .select()
+                .eq("applicationId", value: applicationId.uuidString.lowercased())
+                .order("date", ascending: true)
+                .order("order", ascending: true)
+                .execute()
+                .value
+        }
     }
 
     func create(_ step: TimelineStep) async throws -> TimelineStep {

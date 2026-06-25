@@ -17,6 +17,7 @@ struct ApplicationsListView: View {
                 .animation(.snappy(duration: 0.25), value: viewModel.state)
                 .animation(.snappy(duration: 0.2), value: viewModel.selectedFilter)
                 .animation(.snappy(duration: 0.2), value: viewModel.searchText)
+                .animation(.snappy(duration: 0.22), value: viewModel.applications)
                 .navigationDestination(item: $selectedApplication) { application in
                     ApplicationDetailView(application: application) { updatedApplication in
                         selectedApplication = updatedApplication

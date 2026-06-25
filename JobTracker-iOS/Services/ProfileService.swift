@@ -13,12 +13,14 @@ final class ProfileService {
 
     func fetchCurrent() async throws -> UserProfile {
         guard let userId = await SessionManager.shared.userId else { throw ServiceError.notAuthenticated }
-        return try await table
-            .select()
-            .eq("id", value: userId)
-            .single()
-            .execute()
-            .value
+        return try await RetryPolicy.withNetworkRetry {
+            try await table
+                .select()
+                .eq("id", value: userId)
+                .single()
+                .execute()
+                .value
+        }
     }
 
     func update(_ profile: UserProfile) async throws -> UserProfile {

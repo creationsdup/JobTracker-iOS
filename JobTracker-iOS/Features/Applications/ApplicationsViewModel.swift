@@ -99,9 +99,7 @@ final class ApplicationsViewModel {
 
     func applyLocalUpdate(_ application: JobApplication) {
         guard let index = applications.firstIndex(where: { $0.id == application.id }) else { return }
-        withAnimation(.snappy(duration: 0.22)) {
-            applications[index] = application
-        }
+        applications[index] = application
     }
 
     func reject(_ application: JobApplication) async {
@@ -109,15 +107,11 @@ final class ApplicationsViewModel {
         let previous = applications[index]
         var updated = previous
         updated.status = .rejected
-        withAnimation(.snappy(duration: 0.22)) {
-            applications[index] = updated
-        }
+        applications[index] = updated
         do {
             _ = try await ApplicationService.shared.update(updated)
         } catch {
-            withAnimation(.snappy(duration: 0.22)) {
-                applications[index] = previous
-            }
+            applications[index] = previous
             errorMessage = UserFacingError.message(for: error)
         }
     }
@@ -125,15 +119,11 @@ final class ApplicationsViewModel {
     func delete(_ application: JobApplication) async {
         guard let index = applications.firstIndex(where: { $0.id == application.id }) else { return }
         let removed = applications[index]
-        withAnimation(.snappy(duration: 0.22)) {
-            applications.remove(at: index)
-        }
+        applications.remove(at: index)
         do {
             try await ApplicationService.shared.delete(id: removed.id)
         } catch {
-            withAnimation(.snappy(duration: 0.22)) {
-                applications.insert(removed, at: index)
-            }
+            applications.insert(removed, at: index)
             errorMessage = UserFacingError.message(for: error)
         }
     }

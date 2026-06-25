@@ -96,4 +96,22 @@ final class ApplicationDetailViewModel {
     func nextStepOrder() -> Int {
         (steps.map(\.order).max() ?? 0) + 1
     }
+
+    /// Adds a non-custom shortcut: saves the preset step, then advances the application
+    /// status if the shortcut maps to a new one. Returns the (possibly updated) application,
+    /// or `nil` if saving the step failed. `.custom` is handled by the view (it opens the editor).
+    func addShortcut(_ shortcut: TimelineShortcut, to application: JobApplication) async -> JobApplication? {
+        let step = TimelineStep(
+            applicationId: application.id,
+            title: shortcut.title,
+            date: Date(),
+            status: shortcut.stepStatus,
+            order: nextStepOrder()
+        )
+        guard await saveStep(step) else { return nil }
+        guard let newStatus = shortcut.applicationStatus, application.status != newStatus else {
+            return application
+        }
+        return await updateStatus(newStatus, for: application)
+    }
 }

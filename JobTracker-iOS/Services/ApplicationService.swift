@@ -16,12 +16,15 @@ final class ApplicationService {
         // "userId" is a legacy Prisma `text` column, compared case-sensitively against
         // auth.uid()::text by RLS — Swift's UUID.uuidString is uppercase, so it must be
         // lowercased to match the lowercase values written by the web app.
-        return try await table
-            .select()
-            .eq("userId", value: userId.uuidString.lowercased())
-            .order("createdAt", ascending: false)
-            .execute()
-            .value
+        // Read is idempotent, so it's safe to retry on a transient network blip.
+        return try await RetryPolicy.withNetworkRetry {
+            try await table
+                .select()
+                .eq("userId", value: userId.uuidString.lowercased())
+                .order("createdAt", ascending: false)
+                .execute()
+                .value
+        }
     }
 
     func create(_ application: JobApplication) async throws -> JobApplication {
