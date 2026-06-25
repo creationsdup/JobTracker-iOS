@@ -14,6 +14,8 @@ final class ProfileViewModel {
     private(set) var state: LoadState = .loading
     private var hasLoaded = false
     var isSigningOut = false
+    var isDeletingAccount = false
+    var deleteErrorMessage: String?
 
     var totalApplications: Int { applications.count }
 
@@ -62,5 +64,32 @@ final class ProfileViewModel {
         isSigningOut = true
         defer { isSigningOut = false }
         try? await AuthManager.shared.signOut()
+        clearLocalState()
+    }
+
+    /// Returns `true` once the account has been deleted and the session cleared.
+    func deleteAccount() async -> Bool {
+        deleteErrorMessage = nil
+        isDeletingAccount = true
+        defer { isDeletingAccount = false }
+        do {
+            try await AuthManager.shared.deleteAccount()
+            clearLocalState()
+            return true
+        } catch {
+            deleteErrorMessage = UserFacingError.message(for: error)
+            return false
+        }
+    }
+
+    /// Clears in-memory data and device-only preferences so nothing leaks to the next
+    /// user on a shared device. Synced data lives on the backend and is reloaded on sign-in.
+    private func clearLocalState() {
+        profile = nil
+        applications = []
+        hasLoaded = false
+        let defaults = UserDefaults.standard
+        defaults.removeObject(forKey: JTPreferenceKey.showApplicationStatusBar)
+        defaults.removeObject(forKey: "dashboard.kpiDisplayMode")
     }
 }

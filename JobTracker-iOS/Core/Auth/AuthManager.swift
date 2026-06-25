@@ -37,6 +37,16 @@ final class AuthManager {
         try await auth.signOut()
     }
 
+    /// Deletes the current account and all associated data.
+    ///
+    /// The anon key cannot delete an auth user from the client, so this calls the
+    /// `delete-account` Supabase Edge Function (service-role) which removes the user's
+    /// rows and the auth user, then clears the local session.
+    func deleteAccount() async throws {
+        try await SupabaseManager.shared.client.functions.invoke("delete-account")
+        try? await auth.signOut()
+    }
+
     func sendPasswordReset(email: String) async throws {
         try await auth.resetPasswordForEmail(email)
     }

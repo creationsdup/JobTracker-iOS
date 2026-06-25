@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ProfileView: View {
     @State private var viewModel = ProfileViewModel()
+    @State private var isConfirmingDelete = false
     @AppStorage(JTPreferenceKey.showApplicationStatusBar) private var showStatusBar = false
 
     var body: some View {
@@ -54,6 +55,8 @@ struct ProfileView: View {
                 }
                 .disabled(viewModel.isSigningOut)
                 .opacity(viewModel.isSigningOut ? 0.65 : 1)
+
+                deleteAccountSection
             }
             .padding(.horizontal, JTLayout.screenHorizontalPadding)
             .padding(.top, JTLayout.screenTopPadding)
@@ -190,6 +193,41 @@ struct ProfileView: View {
                     settingsRow("Données", iconName: "externaldrive.fill")
                 }
             }
+        }
+    }
+
+    private var deleteAccountSection: some View {
+        VStack(spacing: JTSpacing.xs) {
+            Button(role: .destructive) {
+                isConfirmingDelete = true
+            } label: {
+                Text(viewModel.isDeletingAccount ? "Suppression…" : "Supprimer mon compte")
+                    .font(JTTypography.body.weight(.semibold))
+                    .foregroundStyle(JTColors.danger)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .disabled(viewModel.isDeletingAccount)
+            .accessibilityLabel("Supprimer mon compte")
+            .accessibilityHint("Supprime définitivement le compte et toutes les données")
+
+            if let message = viewModel.deleteErrorMessage {
+                Text(message)
+                    .font(JTTypography.caption)
+                    .foregroundStyle(JTColors.danger)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .confirmationDialog(
+            "Supprimer définitivement votre compte ?",
+            isPresented: $isConfirmingDelete,
+            titleVisibility: .visible
+        ) {
+            Button("Supprimer mon compte", role: .destructive) {
+                Task { await viewModel.deleteAccount() }
+            }
+            Button("Annuler", role: .cancel) {}
+        } message: {
+            Text("Cette action est irréversible. Vos candidatures, documents et données de profil seront effacés.")
         }
     }
 
