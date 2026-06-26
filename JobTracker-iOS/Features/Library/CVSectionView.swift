@@ -5,9 +5,19 @@ struct CVSectionView: View {
     @Bindable var viewModel: CVListViewModel
 
     @State private var showImporter = false
-    @State private var previewCV: CVDocument?
+    @State private var activeSheet: ActiveSheet?
     @State private var pendingDelete: CVDocument?
-    @State private var shareURL: URL?
+
+    private enum ActiveSheet: Identifiable {
+        case preview(CVDocument)
+        case share(URL)
+        var id: String {
+            switch self {
+            case .preview(let cv): "preview-\(cv.id)"
+            case .share(let url): "share-\(url.absoluteString)"
+            }
+        }
+    }
 
     private static let docxType = UTType(filenameExtension: "docx") ?? .data
 
@@ -35,7 +45,7 @@ struct CVSectionView: View {
                 ForEach(viewModel.filtered) { cv in
                     CVCard(cv: cv, dateFormatter: Self.dateFormatter)
                         .contentShape(Rectangle())
-                        .onTapGesture { previewCV = cv }
+                        .onTapGesture { activeSheet = .preview(cv) }
                         .contextMenu { menu(for: cv) }
                 }
             }
@@ -49,8 +59,12 @@ struct CVSectionView: View {
                 Task { await viewModel.importCV(from: url) }
             }
         }
-        .sheet(item: $previewCV) { CVPreviewView(cv: $0) }
-        .sheet(item: shareItem) { item in ShareSheet(url: item.url) }
+        .sheet(item: $activeSheet) { sheet in
+            switch sheet {
+            case .preview(let cv): CVPreviewView(cv: cv)
+            case .share(let url): ShareSheet(url: url)
+            }
+        }
         .confirmationDialog(
             "Supprimer ce CV ?",
             isPresented: deleteDialogBinding,
@@ -70,7 +84,7 @@ struct CVSectionView: View {
 
     @ViewBuilder
     private func menu(for cv: CVDocument) -> some View {
-        Button { previewCV = cv } label: { Label("Prévisualiser", systemImage: "eye") }
+        Button { activeSheet = .preview(cv) } label: { Label("Prévisualiser", systemImage: "eye") }
         Button { Task { await share(cv) } } label: { Label("Partager", systemImage: "square.and.arrow.up") }
         Menu {
             ForEach(CVStatus.allCases) { status in
@@ -86,7 +100,7 @@ struct CVSectionView: View {
             let (data, _) = try await URLSession.shared.data(from: signed)
             let temp = FileManager.default.temporaryDirectory.appendingPathComponent(cv.fileName)
             try data.write(to: temp, options: .atomic)
-            shareURL = temp
+            activeSheet = .share(temp)
         } catch {
             viewModel.actionError = UserFacingError.message(for: error)
         }
@@ -102,14 +116,6 @@ struct CVSectionView: View {
         Binding(get: { viewModel.actionError != nil }, set: { if !$0 { viewModel.actionError = nil } })
     }
 
-    private struct ShareItem: Identifiable { let id = UUID(); let url: URL }
-
-    private var shareItem: Binding<ShareItem?> {
-        Binding(
-            get: { shareURL.map { ShareItem(url: $0) } },
-            set: { if $0 == nil { shareURL = nil } }
-        )
-    }
 }
 
 private struct CVCard: View {
