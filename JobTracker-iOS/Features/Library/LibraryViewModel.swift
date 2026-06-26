@@ -13,11 +13,9 @@ final class LibraryViewModel {
     private(set) var state: LoadState = .loading
     private var hasLoaded = false
     var searchText = ""
-    var selectedType: LibraryItemType?
 
     var filteredItems: [LibraryItem] {
         items
-            .filter { selectedType == nil || $0.type == selectedType }
             .filter {
                 searchText.isEmpty
                     || $0.title.localizedCaseInsensitiveContains(searchText)
@@ -30,7 +28,8 @@ final class LibraryViewModel {
     }
 
     nonisolated static func grouped(_ items: [LibraryItem]) -> [(type: LibraryItemType, items: [LibraryItem])] {
-        LibraryItemType.allCases.compactMap { type in
+        let order: [LibraryItemType] = [.work, .education, .project, .volunteer, .other]
+        return order.compactMap { type in
             let group = items.filter { $0.type == type }
             return group.isEmpty ? nil : (type, group)
         }

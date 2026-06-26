@@ -13,6 +13,11 @@ final class LibraryGroupingTests: XCTestCase {
         XCTAssertEqual(groups[0].items.count, 2)
     }
 
+    func testGroupedFollowsSpecOrder() {
+        let items = [item(.other), item(.volunteer), item(.project), item(.education), item(.work)]
+        XCTAssertEqual(LibraryViewModel.grouped(items).map(\.type), [.work, .education, .project, .volunteer, .other])
+    }
+
     func testSourceNameResolvesFromMap() {
         let cvId = UUID()
         let names = [cvId: "CV Data.pdf"]
