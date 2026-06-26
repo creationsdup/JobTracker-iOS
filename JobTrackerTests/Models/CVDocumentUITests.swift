@@ -31,6 +31,13 @@ final class CVDocumentUITests: XCTestCase {
         let cv = CVDocument.sampleForTests(fileSize: 1_500_000)
         XCTAssertFalse(cv.formattedSize.isEmpty)
     }
+
+    func testStoragePathLowercasesIdsAndKeepsFileName() {
+        let user = UUID(uuidString: "AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA")!
+        let cv = UUID(uuidString: "BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB")!
+        let path = CVService.storagePath(userId: user, cvId: cv, fileName: "Mon CV.pdf")
+        XCTAssertEqual(path, "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb/Mon CV.pdf")
+    }
 }
 
 extension CVDocument {
