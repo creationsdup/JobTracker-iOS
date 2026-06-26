@@ -16,6 +16,15 @@ enum UserFacingError {
             }
         }
 
+        if let validation = error as? CVImport.ValidationError {
+            switch validation {
+            case .unsupportedFormat:
+                return "Format non supporté — PDF ou DOCX uniquement."
+            case .tooLarge:
+                return "Fichier trop lourd (max 5 Mo)."
+            }
+        }
+
         let nsError = error as NSError
         if nsError.domain == NSURLErrorDomain {
             return "Connexion impossible. Vérifiez votre réseau puis réessayez."
